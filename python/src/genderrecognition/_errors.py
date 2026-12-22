@@ -5,10 +5,11 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 
 
 class GenderRecognitionError(Exception):
-    """Base class of every error this package raises.
+    """Base class of the errors this package raises for a failed API call.
 
     Wrong arguments (a missing name, an unsupported model) raise ``TypeError``
-    or ``ValueError`` before any request is sent.
+    or ``ValueError`` before any request is sent; a file that can't be read
+    raises Python's own ``OSError``.
     """
 
 
@@ -81,7 +82,7 @@ def error_from_response(status: int, body: Any, headers: Optional[Mapping[str, s
     """Pick the error class and message for an HTTP error response."""
     message, extra = _describe(status, body)
     kwargs: Dict[str, Any] = dict(extra, body=body, headers=headers)
-    if status in (401, 403) or (status == 404 and re.search(r"invalid api key", message, re.I)):
+    if status == 401 or (status == 404 and re.search(r"invalid api key", message, re.I)):
         return AuthenticationError(status, message, **kwargs)
     if status == 402 or extra.get("code") == "RATE_LIMIT_EXCEEDED" or re.search(r"insufficient remaining requests", message, re.I):
         return QuotaExceededError(status, message, **kwargs)

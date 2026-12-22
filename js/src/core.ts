@@ -27,33 +27,48 @@ export interface RequestOptions {
 /** @internal */
 export type RequestBody = { json: unknown } | { form: () => FormData };
 
-// Statuses that can pass by themselves. The API tries to refund the quota of a
-// failed request, so a retry normally costs nothing extra; it is charged twice
-// only when the first attempt finished after the connection broke.
+// The longest delay a JavaScript timer can hold (about 24.8 days).
+const MAX_TIMEOUT = 2_147_483_647;
+
+/** @internal */
+export function checkTimeout(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0 || value > MAX_TIMEOUT) {
+    throw new TypeError(`timeout must be a number of milliseconds above 0 and at most ${MAX_TIMEOUT}.`);
+  }
+  return value;
+}
+
+/** @internal */
+export function checkRetries(value: unknown): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new TypeError("maxRetries must be a whole number of 0 or more.");
+  }
+  return value;
+}
+
+// Statuses that can pass by themselves. The API refunds the quota of a failed
+// request, so a retry normally costs nothing extra; it is charged twice only
+// when the first attempt finished on the server after the connection broke.
 const RETRY_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
 /** @internal Sends one API request, retrying where that can help. */
 export async function send(core: Core, path: string, body: RequestBody, options: RequestOptions = {}, as: "json" | "text" = "json"): Promise<unknown> {
-  const timeout = options.timeout ?? core.timeout;
-  const maxRetries = options.maxRetries ?? core.maxRetries;
+  const timeout = options.timeout === undefined ? core.timeout : checkTimeout(options.timeout);
+  const maxRetries = options.maxRetries === undefined ? core.maxRetries : checkRetries(options.maxRetries);
+  // Header names are case-insensitive, so set them one by one: extra headers
+  // may replace Accept and User-Agent, but never the key or the content type.
+  const headers = new Headers({
+    Accept: as === "json" ? "application/json" : "text/csv, application/json",
+    "User-Agent": `genderrecognition-node/${VERSION}`,
+  });
+  for (const [name, value] of Object.entries(core.headers)) headers.set(name, value);
+  headers.set("apiKey", core.apiKey);
+  if ("json" in body) headers.set("Content-Type", "application/json");
+  else headers.delete("Content-Type"); // fetch adds it, with the multipart boundary
+
   for (let attempt = 0; ; attempt += 1) {
+    const payload: BodyInit = "json" in body ? JSON.stringify(body.json) : body.form();
     const deadline = startDeadline(timeout, options.signal);
-    // Header names are case-insensitive, so set them one by one: extra headers
-    // may replace Accept and User-Agent, but never the key or the content type.
-    const headers = new Headers({
-      Accept: as === "json" ? "application/json" : "text/csv, application/json",
-      "User-Agent": `genderrecognition-node/${VERSION}`,
-    });
-    for (const [name, value] of Object.entries(core.headers)) headers.set(name, value);
-    headers.set("apiKey", core.apiKey);
-    let payload: BodyInit;
-    if ("json" in body) {
-      headers.set("Content-Type", "application/json");
-      payload = JSON.stringify(body.json);
-    } else {
-      headers.delete("Content-Type"); // fetch adds it, with the multipart boundary
-      payload = body.form();
-    }
 
     let response: Response;
     let text: string;
@@ -65,6 +80,8 @@ export async function send(core: Core, path: string, body: RequestBody, options:
       deadline.clear();
       if (options.signal?.aborted) throw options.signal.reason ?? error;
       if (deadline.timedOut()) throw new APITimeoutError(`No response within ${timeout} ms.`, { cause: error });
+      // Node's fetch stops waiting for a response after 5 minutes, whatever `timeout` says.
+      if (isFetchTimeout(error)) throw new APITimeoutError("No response within 5 minutes, the longest Node.js fetch waits.", { cause: error });
       if (attempt < maxRetries) {
         await wait(backoff(attempt), options.signal);
         continue;
@@ -101,6 +118,11 @@ function parseLoose(text: string): unknown {
   } catch {
     return text;
   }
+}
+
+function isFetchTimeout(error: unknown): boolean {
+  const code = (error as { cause?: { code?: unknown } })?.cause?.code;
+  return code === "UND_ERR_HEADERS_TIMEOUT" || code === "UND_ERR_BODY_TIMEOUT";
 }
 
 function describe(error: unknown): string {

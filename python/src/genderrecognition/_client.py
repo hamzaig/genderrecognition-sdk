@@ -57,6 +57,7 @@ class GenderRecognition:
     :param base_url: Defaults to ``https://api.genderrecognition.com``.
     :param timeout: Seconds to wait for the API to answer each attempt. Default 300.
     :param max_retries: Retries after a connection error or HTTP 408, 429, 500, 502, 503, 504. Default 2.
+        ``process_csv`` does not retry unless asked per call.
     :param headers: Extra headers sent with every request.
     """
 
@@ -112,7 +113,7 @@ class GenderRecognition:
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> GenderByVoiceResult:
-        """Voice category (female, male, child, or unknown when there is no clear speech) from a recording.
+        """Voice gender (female or male; v2 and v3 answer unknown when there is no clear speech) from a recording.
 
         :param model: ``"v1"`` (default), ``"v2"`` whole-clip analysis, or ``"v3"`` speaker-aware
             analysis for calls (uses 2 requests).
@@ -126,6 +127,7 @@ class GenderRecognition:
         """Voice gender (v1 model) from a public http(s) audio URL.
 
         The API downloads the file itself: up to 10 MB, 3 redirects and 20 seconds.
+        The result has ``gender`` but no ``confidence``.
         """
         href = str(url or "").strip()
         if not re.match(r"^https?://\S+$", href, re.I):
@@ -166,8 +168,9 @@ class GenderRecognition:
     # CSV ---------------------------------------------------------------------
 
     def validate_csv(self, file: FileInput, *, filename: Optional[str] = None, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> CsvValidationResult:
-        """Check a CSV of names (columns firstName/first_name and lastName/last_name) and whether
-        the key has enough requests left for it. Uses no requests."""
+        """Check a CSV of names (columns firstName/first_name and lastName/last_name) and return its
+        row count and headers. Uses no requests. Raises ``QuotaExceededError`` when the key has
+        fewer requests left than rows."""
         return cast(CsvValidationResult, self._upload("/v1/voice-gender-recognition/api/csv/validate", [("file", file, "csv", filename)], timeout, max_retries))
 
     @overload
@@ -192,6 +195,17 @@ class GenderRecognition:
         max_retries: Optional[int] = ...,
     ) -> str: ...
 
+    @overload
+    def process_csv(
+        self,
+        file: FileInput,
+        *,
+        response_format: str,
+        filename: Optional[str] = ...,
+        timeout: Optional[float] = ...,
+        max_retries: Optional[int] = ...,
+    ) -> Union[CsvProcessResult, str]: ...
+
     def process_csv(
         self,
         file: FileInput,
@@ -205,6 +219,11 @@ class GenderRecognition:
 
         Uses one request per row; a file with more rows than the key has left is refused.
 
+        Rows are processed one after another, so a large file takes a while: keep files small
+        enough to finish within ``timeout``. The API keeps working, and charges the rows, after
+        a timeout or a dropped connection, so this method does not retry unless you pass
+        ``max_retries``.
+
         :param response_format: ``"json"`` (default) returns a dict; ``"csv"`` returns the results as CSV text.
         """
         if response_format not in ("json", "csv"):
@@ -216,7 +235,7 @@ class GenderRecognition:
                 "/v1/voice-gender-recognition/api/csv",
                 [("file", file, "csv", filename)],
                 timeout,
-                max_retries,
+                0 if max_retries is None else max_retries,
                 fields={"responseFormat": "csv"} if as_csv else None,
                 as_text=as_csv,
             ),
@@ -359,6 +378,17 @@ class AsyncGenderRecognition:
         max_retries: Optional[int] = ...,
     ) -> str: ...
 
+    @overload
+    async def process_csv(
+        self,
+        file: FileInput,
+        *,
+        response_format: str,
+        filename: Optional[str] = ...,
+        timeout: Optional[float] = ...,
+        max_retries: Optional[int] = ...,
+    ) -> Union[CsvProcessResult, str]: ...
+
     async def process_csv(
         self,
         file: FileInput,
@@ -368,7 +398,8 @@ class AsyncGenderRecognition:
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> Union[CsvProcessResult, str]:
-        """Gender, age, ethnicity and language for every row of a CSV of names. One request per row."""
+        """Gender, age, ethnicity and language for every row of a CSV of names. One request per row.
+        Does not retry unless you pass ``max_retries``."""
         call: Any = self._client.process_csv
         result = await asyncio.to_thread(call, file, response_format=response_format, filename=filename, timeout=timeout, max_retries=max_retries)
         return cast(Union[CsvProcessResult, str], result)

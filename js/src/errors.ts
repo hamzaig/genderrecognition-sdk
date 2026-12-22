@@ -1,6 +1,7 @@
 /**
- * Base class of every error this package throws. Wrong arguments (a missing
- * name, an unsupported model) throw a plain `TypeError` before any request.
+ * Base class of the errors this package throws for a failed API call. Wrong
+ * arguments (a missing name, an unsupported model) throw a plain `TypeError`
+ * before any request; a file that can't be read throws Node's own error.
  */
 export class GenderRecognitionError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
@@ -68,7 +69,7 @@ export class APITimeoutError extends APIConnectionError {}
 export function errorFromResponse(status: number, body: unknown, headers?: Headers): APIError {
   const { message, init } = describe(status, body);
   const full = { ...init, body, headers };
-  if (status === 401 || status === 403 || (status === 404 && /invalid api key/i.test(message))) {
+  if (status === 401 || (status === 404 && /invalid api key/i.test(message))) {
     return new AuthenticationError(status, message, full);
   }
   if (status === 402 || init.code === "RATE_LIMIT_EXCEEDED" || /insufficient remaining requests/i.test(message)) {

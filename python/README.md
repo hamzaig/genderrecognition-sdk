@@ -35,8 +35,8 @@ Every method returns the API's JSON response as a `dict`, unchanged, so the resp
 | [`age_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicity_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
 | [`language_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/language-by-name) | `language`, `confidence` | 1 |
-| [`gender_by_voice(file, model="v1")`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male, child or unknown), `confidence` | 1; `model="v3"` uses 2 |
-| [`gender_by_voice_url(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | the same, from a public audio URL | 1 |
+| [`gender_by_voice(file, model="v1")`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male or unknown), `confidence` | 1; `model="v3"` uses 2 |
+| [`gender_by_voice_url(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender`, from a public audio URL (no `confidence`) | 1 |
 | [`voice_age(file)`](https://www.genderrecognition.com/docs/voice/age-by-voice) | `estimated_age_years`, `probabilities` | 1 |
 | [`deepfake_voice_detection(file)`](https://www.genderrecognition.com/docs/voice/deep-voice-fake) | `prediction` (real or fake), `probabilities` | 1 |
 | [`speech_emotion(file)`](https://www.genderrecognition.com/docs/voice/speech-emotion-recognition) | `predicted_emotion`, `expressions` | 1 |
@@ -44,7 +44,7 @@ Every method returns the API's JSON response as a `dict`, unchanged, so the resp
 | [`speaker_verification(reference, candidate)`](https://www.genderrecognition.com/docs/voice/speaker-verification) | `same_speaker`, `similarity` | 1 |
 | [`gender_by_image(file)`](https://www.genderrecognition.com/docs/image/gender-by-image) | `detections` with `gender`, `probability` | 1 |
 | [`age_by_image(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections` with `age` | 1 |
-| [`validate_csv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count, headers, whether the key has enough requests | 0 |
+| [`validate_csv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; raises if the key has too few requests | 0 |
 | [`process_csv(file, response_format="json")`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as a dict or CSV text | 1 per row |
 
 ## Voice and image files
@@ -56,7 +56,7 @@ File methods accept:
 - an open file, such as `open("call.wav", "rb")` or `io.BytesIO`;
 - a tuple `(filename, data)` or `(filename, data, content_type)`.
 
-The API accepts a file when its type or extension is supported. When the input has neither, the package recognises WAV, MP3, M4A, FLAC, OGG, WebM, AAC, AMR, AIFF, WMA, JPEG, PNG, WebP, GIF and BMP from the first bytes. You can also pass `filename=`. Files can be up to 10 MB.
+The API checks each file's extension and type. The package takes them from the file name. When there is no usable name, it recognises WAV, MP3, M4A, FLAC, OGG, WebM, AAC, AMR, AIFF, WMA, JPEG, PNG, WebP, GIF and BMP from the first bytes and adds the extension. For other formats, pass `filename=`. Files can be up to 10 MB.
 
 ```python
 age = gvr.voice_age("interview.mp3")
@@ -75,20 +75,23 @@ File methods don't download web URLs, so your server never fetches an address a 
 
 ## CSV files of names
 
-The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no requests and tells you whether the key has enough requests left.
+The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no requests, and raises `QuotaExceededError` when the key has fewer requests left than the file has rows.
 
 ```python
 check = gvr.validate_csv("names.csv")
-if check["userInfo"]["canProcess"]:
-    result = gvr.process_csv("names.csv")
-    print(result["summary"]["processedRows"], result["data"][0])
+print(check["csvInfo"]["rowCount"], "rows,", check["userInfo"]["remainingRequests"], "requests left")
 
-    csv_text = gvr.process_csv("names.csv", response_format="csv")  # str
+result = gvr.process_csv("names.csv")  # one request per row
+print(result["summary"]["processedRows"], result["data"][0])
 ```
+
+Each row keeps its own columns and gains `gender`, `age`, `ethnicity` and `language`, each with a `…Probability`. Pass `response_format="csv"` to get the same result as CSV text instead.
+
+Rows are processed one after another, so a large file takes a while. Split big lists into smaller files that finish within `timeout`. The API keeps working, and charges the rows, after a timeout or a dropped connection, so `process_csv` does not retry unless you pass `max_retries`.
 
 ## Errors
 
-Every error extends `GenderRecognitionError`. HTTP errors are `APIError`s, with `status`, `message`, `code`, `details` and `body`:
+Errors from a failed API call extend `GenderRecognitionError`. HTTP errors are `APIError`s, with `status`, `message` and `body`, plus `code` and `details` when the API sends them:
 
 | Class | When |
 | --- | --- |
@@ -107,10 +110,10 @@ from genderrecognition import QuotaExceededError
 try:
     gvr.gender_by_name("Alex", "Morgan")
 except QuotaExceededError as error:
-    print(error.message, (error.details or {}).get("reset_date"))  # upgrade at https://www.genderrecognition.com/pricing
+    print(error.message)  # upgrade at https://www.genderrecognition.com/pricing
 ```
 
-Wrong arguments, such as an empty `last_name` or an unknown `model`, raise `ValueError` or `TypeError` before any request is sent.
+Wrong arguments, such as an empty `last_name` or an unknown `model`, raise `ValueError` or `TypeError` before any request is sent. A file path that can't be read raises Python's own `OSError`.
 
 ## Timeouts and retries
 
@@ -122,9 +125,9 @@ gvr.voice_age("long-call.wav", timeout=300)
 ```
 
 - **`timeout`:** seconds to wait for the API to answer each attempt. The default is 300.
-- **`max_retries`:** the default is 2. Retries happen after a connection error or HTTP 408, 429, 500, 502, 503 or 504, with backoff and `Retry-After`. A timeout is not retried.
+- **`max_retries`:** the default is 2, except for `process_csv`, which does not retry. Retries happen after a connection error or HTTP 408, 429, 500, 502, 503 or 504, with backoff and `Retry-After`. A timeout is not retried.
 
-The API tries to refund the quota of a request that fails, so a retry normally costs nothing extra. It can be charged twice only when the first attempt finished after the connection dropped. Set `max_retries=0` to turn retries off.
+The API refunds the quota of a request that fails, so a retry normally costs nothing extra. A request is charged twice only when the first attempt finished on the server after the connection dropped. Set `max_retries=0` to turn retries off.
 
 Other client options:
 - **`base_url`:** the API address.

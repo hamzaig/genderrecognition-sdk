@@ -35,8 +35,8 @@ Every method returns the API's JSON response unchanged, so the response examples
 | [`ageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicityByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
 | [`languageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/language-by-name) | `language`, `confidence` | 1 |
-| [`genderByVoice(file, { model })`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male, child or unknown), `confidence` | 1; `model: "v3"` uses 2 |
-| [`genderByVoiceUrl(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | the same, from a public audio URL | 1 |
+| [`genderByVoice(file, { model })`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male or unknown), `confidence` | 1; `model: "v3"` uses 2 |
+| [`genderByVoiceUrl(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender`, from a public audio URL (no `confidence`) | 1 |
 | [`voiceAge(file)`](https://www.genderrecognition.com/docs/voice/age-by-voice) | `estimated_age_years`, `probabilities` | 1 |
 | [`deepfakeVoiceDetection(file)`](https://www.genderrecognition.com/docs/voice/deep-voice-fake) | `prediction` (real or fake), `probabilities` | 1 |
 | [`speechEmotion(file)`](https://www.genderrecognition.com/docs/voice/speech-emotion-recognition) | `predicted_emotion`, `expressions` | 1 |
@@ -44,7 +44,7 @@ Every method returns the API's JSON response unchanged, so the response examples
 | [`speakerVerification(reference, candidate)`](https://www.genderrecognition.com/docs/voice/speaker-verification) | `same_speaker`, `similarity` | 1 |
 | [`genderByImage(file)`](https://www.genderrecognition.com/docs/image/gender-by-image) | `detections[]` with `gender`, `probability` | 1 |
 | [`ageByImage(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections[]` with `age` | 1 |
-| [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count, headers, whether the key has enough requests | 0 |
+| [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few requests | 0 |
 | [`processCsv(file, { responseFormat })`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as JSON or CSV text | 1 per row |
 
 ## Voice and image files
@@ -57,7 +57,7 @@ File methods accept:
 - a stream, such as `fs.createReadStream()` or `response.body`;
 - `{ data, filename, contentType }`.
 
-The API accepts a file when its type or extension is supported. When the input has neither, the SDK recognises WAV, MP3, M4A, FLAC, OGG, WebM, AAC, AMR, AIFF, WMA, JPEG, PNG, WebP, GIF and BMP from the first bytes. You can also pass `filename`. Files can be up to 10 MB.
+The API checks each file's extension and type. The SDK takes them from the file name. When there is no usable name, it recognises WAV, MP3, M4A, FLAC, OGG, WebM, AAC, AMR, AIFF, WMA, JPEG, PNG, WebP, GIF and BMP from the first bytes and adds the extension. For other formats, pass `filename`. Files can be up to 10 MB.
 
 ```ts
 import { readFile } from "node:fs/promises";
@@ -79,21 +79,23 @@ const fromUrl = await gvr.ageByImage(await (await fetch(imageUrl)).blob());
 
 ## CSV files of names
 
-The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no requests and tells you whether the key has enough requests left.
+The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no requests, and throws `QuotaExceededError` when the key has fewer requests left than the file has rows.
 
 ```ts
 const check = await gvr.validateCsv("names.csv");
-if (check.userInfo.canProcess) {
-  const result = await gvr.processCsv("names.csv");
-  console.log(result.summary.processedRows, result.data[0]);
+console.log(check.csvInfo.rowCount, "rows,", check.userInfo.remainingRequests, "requests left");
 
-  const csvText = await gvr.processCsv("names.csv", { responseFormat: "csv" }); // string
-}
+const result = await gvr.processCsv("names.csv"); // one request per row
+console.log(result.summary.processedRows, result.data[0]);
 ```
+
+Each row keeps its own columns and gains `gender`, `age`, `ethnicity` and `language`, each with a `…Probability`. Pass `{ responseFormat: "csv" }` to get the same result as CSV text instead.
+
+Rows are processed one after another, so a large file takes a while. Split big lists into smaller files that finish within `timeout`. The API keeps working, and charges the rows, after a timeout or a dropped connection, so `processCsv` does not retry unless you pass `maxRetries`.
 
 ## Errors
 
-Every error extends `GenderRecognitionError`. HTTP errors are `APIError`s, with `status`, `message`, `code`, `details` and `body`:
+Errors from a failed API call extend `GenderRecognitionError`. HTTP errors are `APIError`s, with `status`, `message` and `body`, plus `code` and `details` when the API sends them:
 
 | Class | When |
 | --- | --- |
@@ -113,14 +115,14 @@ try {
   await gvr.genderByName({ firstName: "Alex", lastName: "Morgan" });
 } catch (error) {
   if (error instanceof QuotaExceededError) {
-    console.log(error.message, error.details?.reset_date); // upgrade at https://www.genderrecognition.com/pricing
+    console.log(error.message); // upgrade at https://www.genderrecognition.com/pricing
   } else {
     throw error;
   }
 }
 ```
 
-Wrong arguments, such as a missing `lastName` or an unknown `model`, throw a `TypeError` before any request is sent.
+Wrong arguments, such as a missing `lastName` or an unknown `model`, throw a `TypeError` before any request is sent. A file path that can't be read throws Node's own error.
 
 ## Timeouts, retries and cancelling
 
@@ -128,14 +130,14 @@ Set these on the client or on one call:
 
 ```ts
 const gvr = new GenderRecognition({ timeout: 60_000, maxRetries: 3 });
-await gvr.voiceAge("long-call.wav", { timeout: 300_000, signal: AbortSignal.timeout(400_000) });
+await gvr.voiceAge("long-call.wav", { timeout: 120_000, signal: AbortSignal.timeout(200_000) });
 ```
 
-- **`timeout`:** milliseconds for each attempt. The default is 300000 (5 minutes).
-- **`maxRetries`:** the default is 2. Retries happen after a connection error or HTTP 408, 429, 500, 502, 503 or 504, with backoff and `Retry-After`. A timeout is not retried.
+- **`timeout`:** milliseconds for each attempt. The default is 300000 (5 minutes). Node.js fetch itself stops waiting after 5 minutes, so a larger value has no effect there.
+- **`maxRetries`:** the default is 2, except for `processCsv`, which does not retry. Retries happen after a connection error or HTTP 408, 429, 500, 502, 503 or 504, with backoff and `Retry-After`. A timeout is not retried.
 - **`signal`:** an `AbortSignal` that cancels the call.
 
-The API tries to refund the quota of a request that fails, so a retry normally costs nothing extra. It can be charged twice only when the first attempt finished after the connection dropped. Set `maxRetries: 0` to turn retries off.
+The API refunds the quota of a request that fails, so a retry normally costs nothing extra. A request is charged twice only when the first attempt finished on the server after the connection dropped. Set `maxRetries: 0` to turn retries off.
 
 Other client options:
 - **`baseUrl`:** the API address.

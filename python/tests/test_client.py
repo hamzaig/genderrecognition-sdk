@@ -253,6 +253,64 @@ class Uploads(ApiTest):
             gvr.process_csv(csv_in, response_format="xml")  # type: ignore[call-overload]
 
 
+class Extensions(ApiTest):
+    def test_the_name_sent_always_ends_in_an_accepted_extension(self):
+        api, gvr = self.api(OK)
+        wav = wav_bytes()
+        gvr.voice_age(wav, filename="voice.wave")
+        gvr.voice_age(wav, filename="upload.bin")
+        gvr.voice_age(("clip.oga", b"OggS\0\0\0\0"))
+        gvr.voice_age(self.temp_file("call.2024", wav))
+        gvr.voice_age(self.temp_file("video.MP4", b"\0\0\0\x20ftypisom"))
+        gvr.gender_by_image(JPEG, filename="photo.jfif")
+        gvr.validate_csv(b"ID3,lastName\nAlex,Valen\n")
+        gvr.validate_csv(b"firstName,lastName\n", filename="people.txt")
+        parts = [r.form()["file"] for r in api.requests]
+        self.assertEqual([(p["filename"], p["type"]) for p in parts], [
+            ("voice.wave.wav", "audio/wav"),
+            ("upload.bin.wav", "audio/wav"),
+            ("clip.oga.ogg", "audio/ogg"),
+            ("call.2024.wav", "audio/wav"),
+            ("video.MP4", "audio/mp4"),
+            ("photo.jfif.jpg", "image/jpeg"),
+            ("names.csv", "text/csv"),
+            ("people.txt.csv", "text/csv"),
+        ])
+
+    def test_process_csv_does_not_retry_unless_asked(self):
+        api, gvr = self.api(lambda r, n: {"status": 503, "json": {"error": "busy"}, "headers": {"Retry-After": "0"}}, max_retries=2)
+        csv_in = b"firstName,lastName\nAlex,Valen\n"
+        with self.assertRaises(InternalServerError):
+            gvr.process_csv(csv_in)
+        self.assertEqual(len(api.requests), 1)
+        with self.assertRaises(InternalServerError):
+            gvr.process_csv(csv_in, response_format="csv")
+        self.assertEqual(len(api.requests), 2)
+        with self.assertRaises(InternalServerError):
+            gvr.process_csv(csv_in, max_retries=1)
+        self.assertEqual(len(api.requests), 4)
+        with self.assertRaises(InternalServerError):
+            gvr.validate_csv(csv_in)
+        self.assertEqual(len(api.requests), 7)
+
+    def test_bad_per_call_options_are_refused_before_any_request(self):
+        api, gvr = self.api()
+        for timeout in (0, -5, float("inf"), float("nan"), "60", True):
+            with self.subTest(timeout=timeout), self.assertRaises(ValueError):
+                gvr.gender_by_name("Alex", "Valen", timeout=timeout)
+        for retries in (-1, 1.5, True):
+            with self.subTest(retries=retries), self.assertRaises(ValueError):
+                gvr.voice_age(wav_bytes(), max_retries=retries)
+        self.assertEqual(api.requests, [])
+
+    def test_a_403_from_a_proxy_is_not_reported_as_a_key_problem(self):
+        api, gvr = self.api(lambda r, n: {"status": 403, "text": "Forbidden"})
+        with self.assertRaises(BadRequestError) as caught:
+            gvr.gender_by_name("Alex", "Valen")
+        self.assertNotIsInstance(caught.exception, AuthenticationError)
+        self.assertEqual(caught.exception.status, 403)
+
+
 class Errors(ApiTest):
     def test_http_errors_become_typed_errors(self):
         cases = [

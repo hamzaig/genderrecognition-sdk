@@ -54,6 +54,17 @@ const EXTENSION_BY_TYPE: Record<string, string> = {
 
 const DEFAULT_NAME: Record<UploadKind, string> = { audio: "audio", image: "image", csv: "names" };
 
+// Extensions the API accepts. Most voice endpoints check the extension itself,
+// whatever the MIME type says, so the name sent must end in one of these.
+const ALLOWED_EXTENSIONS: Record<UploadKind, ReadonlySet<string>> = {
+  audio: new Set([
+    "wav", "mp3", "m4a", "flac", "ogg", "webm", "aac", "opus", "wma", "amr", "3gp", "aiff", "aif", "au", "wv", "ra",
+    "ram", "ac3", "mka", "spx", "mid", "midi", "ape", "tta", "shn", "tak", "dsd", "dsf", "dff", "mp4",
+  ]),
+  image: new Set(["jpg", "jpeg", "png", "webp", "bmp", "gif"]),
+  csv: new Set(["csv"]),
+};
+
 /** @internal Reads any {@link FileInput} into a Blob with a name and content type the API accepts. */
 export async function toUpload(input: FileInput, kind: UploadKind, field: string): Promise<Upload> {
   let filename: string | undefined;
@@ -90,14 +101,15 @@ export async function toUpload(input: FileInput, kind: UploadKind, field: string
     throw new TypeError(`${field} must be a file path, Blob, File, Buffer, Uint8Array, ArrayBuffer or stream.`);
   }
 
-  // A Blob's own type counts when it fits the endpoint. A browser labels an
-  // .mp4 or .webm recording video/*, which the API refuses, so the file name
-  // and the first bytes are tried before it.
+  // A Blob's own type counts when it is one the API knows for this endpoint.
+  // Others (a browser labels an .mp4 or .webm recording video/*, some servers
+  // send image/jpg) give way to the file name and the first bytes.
   contentType ??=
     (blobType && fits(blobType, kind) ? blobType : undefined) ??
     typeFromName(filename) ??
-    sniff(bytes ?? (await head(blob!)), kind) ??
-    (kind === "csv" ? "text/csv" : (blobType ?? "application/octet-stream"));
+    (kind === "csv" ? "text/csv" : sniff(bytes ?? (await head(blob!)), kind)) ??
+    blobType ??
+    "application/octet-stream";
   const name = withExtension(filename?.trim() || DEFAULT_NAME[kind], contentType, kind);
   const out = blob ? (blob.type === contentType ? blob : blob.slice(0, blob.size, contentType)) : new Blob([bytes!], { type: contentType });
   return { blob: out, filename: name };
@@ -109,7 +121,8 @@ export function isFileObject(value: unknown): value is FileObject {
 }
 
 function fits(type: string, kind: UploadKind): boolean {
-  return kind === "csv" ? type === "text/csv" : type.startsWith(`${kind}/`);
+  if (kind === "csv") return type === "text/csv";
+  return type.startsWith(`${kind}/`) && EXTENSION_BY_TYPE[type] !== undefined;
 }
 
 function isBlob(value: unknown): value is Blob {
@@ -141,6 +154,9 @@ function copy(view: Uint8Array): Uint8Array<ArrayBuffer> {
 
 async function readLocalFile(source: string | URL, field: string): Promise<{ bytes: Uint8Array<ArrayBuffer>; name: string }> {
   const text = typeof source === "string" ? source : source.href;
+  if (typeof source === "string" && /[\r\n]/.test(source)) {
+    throw new TypeError(`${field} looks like file contents, but a string is read as a file path. Pass the contents as bytes, for example Buffer.from(text).`);
+  }
   if (/^https?:\/\//i.test(text)) {
     throw new TypeError(
       `${field} is a web URL (${text}). Pass a local file path, a Blob or bytes. ` +
@@ -200,11 +216,13 @@ function typeFromName(name: string | undefined): string | undefined {
   return match ? TYPE_BY_EXTENSION[match[1]!.toLowerCase()] : undefined;
 }
 
-// The API accepts a file when its MIME type or its extension is allowed, so a
-// name without an extension gets one (a CSV always ends in .csv).
+// A name that does not end in an extension the API accepts gets the one for
+// its type added: "voice" and "voice.wave" become "voice.wav" and "voice.wave.wav".
 function withExtension(name: string, type: string, kind: UploadKind): string {
+  const current = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase();
+  if (current && ALLOWED_EXTENSIONS[kind].has(current)) return name;
   const extension = EXTENSION_BY_TYPE[type] ?? (kind === "csv" ? "csv" : undefined);
-  return extension && !/\.[a-z0-9]{1,5}$/i.test(name) ? `${name}.${extension}` : name;
+  return extension && ALLOWED_EXTENSIONS[kind].has(extension) ? `${name}.${extension}` : name;
 }
 
 const ascii = (bytes: Uint8Array, start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end));

@@ -1,4 +1,4 @@
-import { send, type Core, type FetchFunction, type RequestBody, type RequestOptions } from "./core.js";
+import { checkRetries, checkTimeout, send, type Core, type FetchFunction, type RequestBody, type RequestOptions } from "./core.js";
 import { GenderRecognitionError } from "./errors.js";
 import { isFileObject, toUpload, type FileInput, type FileObject, type UploadKind } from "./files.js";
 import type {
@@ -31,9 +31,9 @@ export interface ClientOptions {
   apiKey?: string;
   /** Defaults to `https://api.genderrecognition.com`. */
   baseUrl?: string;
-  /** Milliseconds to wait for each attempt. Default 300000 (5 minutes). */
+  /** Milliseconds to wait for each attempt. Default 300000 (5 minutes), which is also the longest Node.js fetch waits. */
   timeout?: number;
-  /** Retries after a connection error or HTTP 408, 429, 500, 502, 503, 504. Default 2. */
+  /** Retries after a connection error or HTTP 408, 429, 500, 502, 503, 504. Default 2. `processCsv` does not retry unless asked per call. */
   maxRetries?: number;
   /** A `fetch` to use instead of the global one, for example for a proxy or in tests. */
   fetch?: FetchFunction;
@@ -75,11 +75,13 @@ export class GenderRecognition {
     }
     const fetchFunction = options.fetch ?? (typeof fetch === "function" ? (url: string, init: RequestInit) => fetch(url, init) : undefined);
     if (!fetchFunction) throw new GenderRecognitionError("fetch is not available here. Use Node.js 18 or later, or pass { fetch }.");
+    const baseUrl = (options.baseUrl || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+    if (!/^https?:\/\/[^/\s]+/i.test(baseUrl)) throw new TypeError("baseUrl must be an http or https URL.");
     this.#core = {
       apiKey,
-      baseUrl: (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, ""),
-      timeout: positive(options.timeout, 300_000, "timeout"),
-      maxRetries: retries(options.maxRetries, 2),
+      baseUrl,
+      timeout: options.timeout === undefined ? 300_000 : checkTimeout(options.timeout),
+      maxRetries: options.maxRetries === undefined ? 2 : checkRetries(options.maxRetries),
       fetch: fetchFunction,
       headers: { ...options.headers },
     };
@@ -110,8 +112,8 @@ export class GenderRecognition {
   // Voice ----------------------------------------------------------------------
 
   /**
-   * Voice category (female, male, child, or unknown when there is no clear
-   * speech) from a recording. `model`: `v1` (default), `v2` whole-clip
+   * Voice gender (female or male; v2 and v3 answer unknown when there is no
+   * clear speech) from a recording. `model`: `v1` (default), `v2` whole-clip
    * analysis, or `v3` speaker-aware analysis for calls (uses 2 requests).
    */
   async genderByVoice(file: FileInput, options: GenderByVoiceOptions = {}): Promise<GenderByVoiceResult> {
@@ -123,7 +125,8 @@ export class GenderRecognition {
 
   /**
    * Voice gender (v1 model) from a public http(s) audio URL. The API downloads
-   * the file itself: up to 10 MB, 3 redirects and 20 seconds.
+   * the file itself: up to 10 MB, 3 redirects and 20 seconds. The result has
+   * `gender` but no `confidence`.
    */
   async genderByVoiceUrl(url: string | URL, options?: RequestOptions): Promise<GenderByVoiceResult> {
     const href = String(url ?? "").trim();
@@ -179,7 +182,8 @@ export class GenderRecognition {
 
   /**
    * Checks a CSV of names (columns firstName/first_name and lastName/last_name)
-   * and whether the key has enough requests left for it. Uses no requests.
+   * and returns its row count and headers. Uses no requests. Throws
+   * `QuotaExceededError` when the key has fewer requests left than rows.
    */
   async validateCsv(file: FileInput, options: FileRequestOptions = {}): Promise<CsvValidationResult> {
     return this.#single("/v1/voice-gender-recognition/api/csv/validate", file, "csv", options);
@@ -188,14 +192,21 @@ export class GenderRecognition {
   /**
    * Gender, age, ethnicity and language for every row of a CSV of names. Uses
    * one request per row; a file with more rows than the key has left is refused.
+   *
+   * Rows are processed one after another, so a large file takes a while: keep
+   * files small enough to finish within `timeout`. The API keeps working, and
+   * charges the rows, after a timeout or a dropped connection, so this method
+   * does not retry unless you pass `maxRetries`.
    */
   processCsv(file: FileInput, options: ProcessCsvOptions & { responseFormat: "csv" }): Promise<string>;
   processCsv(file: FileInput, options?: ProcessCsvOptions & { responseFormat?: "json" }): Promise<CsvProcessResult>;
+  processCsv(file: FileInput, options: ProcessCsvOptions): Promise<CsvProcessResult | string>;
   async processCsv(file: FileInput, options: ProcessCsvOptions = {}): Promise<CsvProcessResult | string> {
     const format = options.responseFormat ?? "json";
     if (format !== "json" && format !== "csv") throw new TypeError('responseFormat must be "json" or "csv".');
     const parts = [{ field: "file", input: named(file, options.filename), kind: "csv" as const }];
-    return this.#upload("/v1/voice-gender-recognition/api/csv", parts, options, format === "csv" ? { responseFormat: "csv" } : {}, format === "csv" ? "text" : "json");
+    const request = { signal: options.signal, timeout: options.timeout, maxRetries: options.maxRetries ?? 0 };
+    return this.#upload("/v1/voice-gender-recognition/api/csv", parts, request, format === "csv" ? { responseFormat: "csv" } : {}, format === "csv" ? "text" : "json");
   }
 
   // Helpers --------------------------------------------------------------------
@@ -235,18 +246,6 @@ function named(file: FileInput, filename: string | undefined): FileInput {
   if (!filename) return file;
   if (isFileObject(file)) return { ...file, filename };
   return { data: file as FileObject["data"], filename };
-}
-
-function positive(value: number | undefined, fallback: number, name: string): number {
-  if (value === undefined) return fallback;
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) throw new TypeError(`${name} must be a number above 0.`);
-  return value;
-}
-
-function retries(value: number | undefined, fallback: number): number {
-  if (value === undefined) return fallback;
-  if (!Number.isInteger(value) || value < 0) throw new TypeError("maxRetries must be a whole number of 0 or more.");
-  return value;
 }
 
 function readEnv(name: string): string | undefined {

@@ -37,8 +37,9 @@ export interface AgeByNameResult extends ResultBase {
 
 export interface EthnicityByNameResult extends ResultBase {
   name: string;
-  ethnicity: string;
-  /** 0–100. */
+  /** `null` when no estimate could be made. */
+  ethnicity: string | null;
+  /** Usually 0–100; 0 when there is no estimate. */
   confidence: number;
 }
 
@@ -50,9 +51,12 @@ export interface LanguageByNameResult extends ResultBase {
 }
 
 export interface GenderByVoiceResult extends ResultBase {
-  gender: Loose<"female" | "male" | "child" | "unknown">;
-  /** 0–100. Absent from some URL results. */
+  /** `unknown` (v2 and v3 models) means no clear speech was found. */
+  gender: Loose<"female" | "male" | "unknown">;
+  /** 0–100. Not sent by `genderByVoiceUrl()`. */
   confidence?: number;
+  /** A note the URL endpoint adds when a request was slow. */
+  info?: string;
 }
 
 export interface VoiceAgeResult extends ResultBase {
@@ -66,8 +70,8 @@ export interface VoiceAgeResult extends ResultBase {
 export interface DeepfakeVoiceResult extends ResultBase {
   prediction: Loose<"real" | "fake">;
   /** 0–100. */
-  confidence: number;
-  probabilities: { real: number; fake: number; [label: string]: number };
+  confidence?: number;
+  probabilities: { real?: number; fake?: number };
 }
 
 export interface SpeechEmotionResult extends ResultBase {
@@ -86,12 +90,12 @@ export interface AudioQualityResult extends ResultBase {
   /** Predicted mean opinion score, 1–5 (higher is better). `null` when no speech is detected. */
   mos_score: number | null;
   /** `ratio` is the percentage of the file that is speech, 0–100. */
-  speech: { detected: boolean; duration: number; ratio: number };
+  speech: { detected: boolean; duration: number; ratio: number | null };
   /** `null` values when background noise can't be measured. */
   noise: { level: Loose<"low" | "medium" | "high"> | null; snr_db: number | null };
   /** `rms_dbfs` is loudness in dBFS; 0 is the loudest possible level. */
   volume: { too_quiet: boolean; rms_dbfs: number };
-  clipping: { detected: boolean; ratio: number };
+  clipping: { detected: boolean; ratio: number | null };
   audio: { duration: number; sample_rate: number; channels: number };
 }
 
@@ -126,7 +130,7 @@ export interface GenderByImageResult extends ResultBase {
 export interface ImageAgeDetection {
   /** Apparent age in years. */
   age: number;
-  /** 0–100. */
+  /** Confidence of the detection, 0–100. */
   probability: number;
   [field: string]: unknown;
 }
@@ -143,12 +147,18 @@ export interface CsvValidationResult extends ResultBase {
     /** Up to the first five data rows. */
     sampleData: Record<string, string>[];
   };
+  /** `canProcess` is always `true` here: a file with too many rows is a `QuotaExceededError` instead. */
   userInfo: { remainingRequests: number; canProcess: boolean };
 }
 
+/** A row of the input, with its own column names, plus the estimates. */
 export interface CsvRow {
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
+  first_name?: string;
+  last_name?: string;
+  /** Set when the row could not be processed; the estimates are then `null`. */
+  error?: string;
   gender?: string | null;
   genderProbability?: number | null;
   age?: number | null;
@@ -167,7 +177,7 @@ export interface CsvProcessResult extends ResultBase {
 
 /** Options for calls that upload one file. */
 export interface FileRequestOptions extends RequestOptions {
-  /** File name with extension, used when the input has none (bytes, Blob, stream). */
+  /** File name with extension to send, for example `call.wav`. Replaces the input's own name. */
   filename?: string;
 }
 

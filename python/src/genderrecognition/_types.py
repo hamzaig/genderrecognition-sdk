@@ -32,7 +32,9 @@ class AgeByNameResult(_Result):
 
 class EthnicityByNameResult(_Result):
     name: str
-    ethnicity: str
+    #: None when no estimate could be made.
+    ethnicity: Optional[str]
+    #: Usually 0–100; 0 when there is no estimate.
     confidence: float
 
 
@@ -43,13 +45,15 @@ class LanguageByNameResult(_Result):
 
 
 class _VoiceGenderOptional(_Common, total=False):
-    #: Absent from some URL results.
+    #: Not sent by ``gender_by_voice_url()``.
     confidence: float
+    #: A note the URL endpoint adds when a request was slow.
+    info: str
 
 
 class GenderByVoiceResult(_VoiceGenderOptional):
     success: bool
-    #: "female", "male", "child" or "unknown".
+    #: "female" or "male"; "unknown" (v2 and v3 models) means no clear speech was found.
     gender: str
 
 
@@ -60,11 +64,15 @@ class VoiceAgeResult(_Result):
     probabilities: Dict[str, float]
 
 
-class DeepfakeVoiceResult(_Result):
+class _DeepfakeOptional(_Common, total=False):
+    confidence: float
+
+
+class DeepfakeVoiceResult(_DeepfakeOptional):
+    success: bool
     #: "real" or "fake".
     prediction: str
-    confidence: float
-    #: "real" and "fake".
+    #: "real" and "fake", when the model reports them.
     probabilities: Dict[str, float]
 
 
@@ -80,7 +88,7 @@ class SpeechInfo(TypedDict):
     detected: bool
     duration: float
     #: Percentage of the file that is speech.
-    ratio: float
+    ratio: Optional[float]
 
 
 class NoiseInfo(TypedDict):
@@ -97,7 +105,7 @@ class VolumeInfo(TypedDict):
 
 class ClippingInfo(TypedDict):
     detected: bool
-    ratio: float
+    ratio: Optional[float]
 
 
 class AudioFileInfo(TypedDict):
@@ -149,6 +157,7 @@ class GenderByImageResult(_Result):
 class ImageAgeDetection(TypedDict):
     #: Apparent age in years.
     age: float
+    #: Confidence of the detection, 0–100.
     probability: float
 
 
@@ -166,6 +175,7 @@ class CsvInfo(TypedDict):
 
 class CsvUserInfo(TypedDict):
     remainingRequests: int
+    #: Always True here: a file with too many rows raises QuotaExceededError instead.
     canProcess: bool
 
 
@@ -174,7 +184,15 @@ class CsvValidationResult(_Result):
     userInfo: CsvUserInfo
 
 
-class _CsvRowOptional(TypedDict, total=False):
+class CsvRow(TypedDict, total=False):
+    """A row of the input, with its own column names, plus the estimates."""
+
+    firstName: str
+    lastName: str
+    first_name: str
+    last_name: str
+    #: Set when the row could not be processed; the estimates are then None.
+    error: str
     gender: Optional[str]
     genderProbability: Optional[float]
     age: Optional[float]
@@ -183,11 +201,6 @@ class _CsvRowOptional(TypedDict, total=False):
     ethnicityProbability: Optional[float]
     language: Optional[str]
     languageProbability: Optional[float]
-
-
-class CsvRow(_CsvRowOptional):
-    firstName: str
-    lastName: str
 
 
 class CsvSummary(TypedDict):

@@ -73,6 +73,26 @@ test("bad client options are refused", () => {
   assert.throws(() => new GenderRecognition({ apiKey: KEY, timeout: 0 }), TypeError);
   assert.throws(() => new GenderRecognition({ apiKey: KEY, maxRetries: -1 }), TypeError);
   assert.throws(() => new GenderRecognition({ apiKey: KEY, maxRetries: 1.5 }), TypeError);
+  assert.throws(() => new GenderRecognition({ apiKey: KEY, timeout: 2 ** 31 }), TypeError);
+  assert.throws(() => new GenderRecognition({ apiKey: KEY, timeout: Infinity }), TypeError);
+  assert.throws(() => new GenderRecognition({ apiKey: KEY, baseUrl: "ftp://example.com" }), TypeError);
+  assert.ok(new GenderRecognition({ apiKey: KEY, baseUrl: "" }));
+});
+
+test("bad per-call options are refused before any request", async () => {
+  await withApi(undefined, async (gvr, api) => {
+    const name = { firstName: "Alex", lastName: "Valen" };
+    for (const timeout of [0, -5, Infinity, NaN, 2 ** 31, "60"]) await assert.rejects(gvr.genderByName(name, { timeout }), TypeError, `timeout ${timeout}`);
+    for (const maxRetries of [-1, 1.5, NaN]) await assert.rejects(gvr.voiceAge(wavBytes(), { maxRetries }), TypeError, `maxRetries ${maxRetries}`);
+    assert.equal(api.requests.length, 0);
+  });
+});
+
+test("a key that can't be a header fails at once and leaves no timer behind", async () => {
+  const gvr = new GenderRecognition({ apiKey: "bad\nkey", baseUrl: "http://127.0.0.1:9" });
+  await assert.rejects(gvr.genderByName({ firstName: "Alex", lastName: "Valen" }), TypeError);
+  const timers = process.getActiveResourcesInfo().filter((name) => name === "Timeout").length;
+  assert.equal(timers, 0);
 });
 
 test("name endpoints post JSON with the key and return the API's JSON", async () => {
@@ -407,5 +427,74 @@ test("redirects are not followed", async () => {
     assert.equal(error.status, 308);
     assert.equal(error.message, "The API redirected to https://elsewhere.example/v1. Check baseUrl.");
     assert.equal(api.requests.length, 1);
+  });
+});
+
+test("the name sent always ends in an extension the API accepts", async () => {
+  await withApi(() => ({ json: { success: true } }), async (gvr, api) => {
+    const wav = wavBytes();
+    await gvr.voiceAge(wav, { filename: "voice.wave" });
+    await gvr.voiceAge(wav, { filename: "upload.bin" });
+    await gvr.voiceAge({ data: Buffer.from("OggS\0\0\0\0"), filename: "clip.oga" });
+    await gvr.voiceAge(tempFile("call.2024", wav));
+    await gvr.voiceAge(tempFile("video.MP4", Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from("ftypisom")])));
+    await gvr.genderByImage(new Blob([JPEG], { type: "image/jpg" }));
+    await gvr.genderByImage(JPEG, { filename: "photo.jfif" });
+    await gvr.validateCsv(Buffer.from("ID3,lastName\nAlex,Valen\n"));
+    await gvr.validateCsv(Buffer.from("firstName,lastName\n"), { filename: "people.txt" });
+    const files = await Promise.all(api.requests.map(async (r) => (await formOf(r)).get("file")));
+    assert.deepEqual(files.map((f) => [f.name, f.type]), [
+      ["voice.wave.wav", "audio/wav"],
+      ["upload.bin.wav", "audio/wav"],
+      ["clip.oga.ogg", "audio/ogg"],
+      ["call.2024.wav", "audio/wav"],
+      ["video.MP4", "audio/mp4"],
+      ["image.jpg", "image/jpeg"],
+      ["photo.jfif.jpg", "image/jpeg"],
+      ["names.csv", "text/csv"],
+      ["people.txt.csv", "text/csv"],
+    ]);
+  });
+});
+
+test("file contents passed as a string are refused with a hint", async () => {
+  await withApi(undefined, async (gvr, api) => {
+    await assert.rejects(gvr.validateCsv("firstName,lastName\nAlex,Valen\n"), (error) => error instanceof TypeError && /file contents/.test(error.message));
+    assert.equal(api.requests.length, 0);
+  });
+});
+
+test("processCsv does not retry unless asked", async () => {
+  await withApi(() => ({ status: 503, json: { error: "busy" }, headers: { "retry-after": "0" } }), async (gvr, api) => {
+    const csv = Buffer.from("firstName,lastName\nAlex,Valen\n");
+    await assert.rejects(gvr.processCsv(csv), InternalServerError);
+    assert.equal(api.requests.length, 1);
+    await assert.rejects(gvr.processCsv(csv, { responseFormat: "csv" }), InternalServerError);
+    assert.equal(api.requests.length, 2);
+    await assert.rejects(gvr.processCsv(csv, { maxRetries: 1 }), InternalServerError);
+    assert.equal(api.requests.length, 4);
+    await assert.rejects(gvr.validateCsv(csv), InternalServerError);
+    assert.equal(api.requests.length, 7);
+  }, { maxRetries: 2 });
+});
+
+test("Node's own 5-minute fetch limit is a timeout, not a retry", async () => {
+  let calls = 0;
+  const stalled = async () => {
+    calls += 1;
+    throw new TypeError("fetch failed", { cause: Object.assign(new Error("Headers Timeout Error"), { code: "UND_ERR_HEADERS_TIMEOUT" }) });
+  };
+  const gvr = new GenderRecognition({ apiKey: KEY, fetch: stalled, maxRetries: 2 });
+  const error = await gvr.genderByName({ firstName: "Alex", lastName: "Valen" }).catch((e) => e);
+  assert.ok(error instanceof APITimeoutError);
+  assert.match(error.message, /5 minutes/);
+  assert.equal(calls, 1);
+});
+
+test("a 403 from a proxy is not reported as a key problem", async () => {
+  await withApi(() => ({ status: 403, text: "Forbidden" }), async (gvr) => {
+    const error = await gvr.genderByName({ firstName: "Alex", lastName: "Valen" }).catch((e) => e);
+    assert.ok(error instanceof BadRequestError && !(error instanceof AuthenticationError));
+    assert.equal(error.status, 403);
   });
 });

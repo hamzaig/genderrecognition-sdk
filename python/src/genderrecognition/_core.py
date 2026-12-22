@@ -16,9 +16,9 @@ from ._version import __version__
 
 USER_AGENT = f"genderrecognition-python/{__version__}"
 
-# Statuses that can pass by themselves. The API tries to refund the quota of a
-# failed request, so a retry normally costs nothing extra; it is charged twice
-# only when the first attempt finished after the connection broke.
+# Statuses that can pass by themselves. The API refunds the quota of a failed
+# request, so a retry normally costs nothing extra; it is charged twice only
+# when the first attempt finished on the server after the connection broke.
 RETRY_STATUSES = frozenset({408, 429, 500, 502, 503, 504})
 
 

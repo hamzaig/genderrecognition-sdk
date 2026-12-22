@@ -40,6 +40,17 @@ EXTENSION_BY_TYPE = {
 
 DEFAULT_NAME = {"audio": "audio", "image": "image", "csv": "names"}
 
+# Extensions the API accepts. Most voice endpoints check the extension itself,
+# whatever the MIME type says, so the name sent must end in one of these.
+ALLOWED_EXTENSIONS = {
+    "audio": frozenset({
+        "wav", "mp3", "m4a", "flac", "ogg", "webm", "aac", "opus", "wma", "amr", "3gp", "aiff", "aif", "au", "wv", "ra",
+        "ram", "ac3", "mka", "spx", "mid", "midi", "ape", "tta", "shn", "tak", "dsd", "dsf", "dff", "mp4",
+    }),
+    "image": frozenset({"jpg", "jpeg", "png", "webp", "bmp", "gif"}),
+    "csv": frozenset({"csv"}),
+}
+
 
 class Upload:
     __slots__ = ("field", "filename", "content_type", "data")
@@ -78,7 +89,7 @@ def to_upload(value: Any, kind: str, field: str, filename: Optional[str] = None)
     else:
         raise TypeError(f"{field} must be a file path, bytes, an open file or a (filename, data) tuple, not {type(data).__name__}.")
 
-    content_type = content_type or _type_from_name(filename) or sniff(raw[:16], kind) or ("text/csv" if kind == "csv" else "application/octet-stream")
+    content_type = content_type or _type_from_name(filename) or ("text/csv" if kind == "csv" else sniff(raw[:16], kind)) or "application/octet-stream"
     name = _with_extension((filename or "").strip() or DEFAULT_NAME[kind], content_type, kind)
     return Upload(field, name, content_type, raw)
 
@@ -117,11 +128,14 @@ def _type_from_name(name: Optional[str]) -> Optional[str]:
     return TYPE_BY_EXTENSION.get(match.group(1).lower()) if match else None
 
 
-# The API accepts a file when its MIME type or its extension is allowed, so a
-# name without an extension gets one (a CSV always ends in .csv).
+# A name that does not end in an extension the API accepts gets the one for
+# its type added: "voice" and "voice.wave" become "voice.wav" and "voice.wave.wav".
 def _with_extension(name: str, content_type: str, kind: str) -> str:
+    match = re.search(r"\.([A-Za-z0-9]+)$", name)
+    if match and match.group(1).lower() in ALLOWED_EXTENSIONS[kind]:
+        return name
     extension = EXTENSION_BY_TYPE.get(content_type) or ("csv" if kind == "csv" else None)
-    if extension and not re.search(r"\.[A-Za-z0-9]{1,5}$", name):
+    if extension and extension in ALLOWED_EXTENSIONS[kind]:
         return f"{name}.{extension}"
     return name
 
