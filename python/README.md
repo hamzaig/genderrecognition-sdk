@@ -87,7 +87,7 @@ print(result["summary"]["processedRows"], result["data"][0])
 
 Each row keeps its own columns and gains `gender`, `age`, `ethnicity` and `language`, each with a `…Probability`. Pass `response_format="csv"` to get the same result as CSV text instead.
 
-Rows are processed one after another, so a large file takes a while. Split big lists into smaller files that finish within `timeout`. The API keeps working, and charges the rows, after a timeout or a dropped connection, so `process_csv` does not retry unless you pass `max_retries`.
+Rows are processed one after another, so a large file takes a while. Split big lists into smaller files that finish within `timeout`. A retry would start the whole file again from the first row, so `process_csv` does not retry unless you pass `max_retries`.
 
 ## Errors
 

@@ -220,9 +220,8 @@ class GenderRecognition:
         Uses one request per row; a file with more rows than the key has left is refused.
 
         Rows are processed one after another, so a large file takes a while: keep files small
-        enough to finish within ``timeout``. The API keeps working, and charges the rows, after
-        a timeout or a dropped connection, so this method does not retry unless you pass
-        ``max_retries``.
+        enough to finish within ``timeout``. A retry would start the whole file again from the
+        first row, so this method does not retry unless you pass ``max_retries``.
 
         :param response_format: ``"json"`` (default) returns a dict; ``"csv"`` returns the results as CSV text.
         """

@@ -91,7 +91,7 @@ console.log(result.summary.processedRows, result.data[0]);
 
 Each row keeps its own columns and gains `gender`, `age`, `ethnicity` and `language`, each with a `…Probability`. Pass `{ responseFormat: "csv" }` to get the same result as CSV text instead.
 
-Rows are processed one after another, so a large file takes a while. Split big lists into smaller files that finish within `timeout`. The API keeps working, and charges the rows, after a timeout or a dropped connection, so `processCsv` does not retry unless you pass `maxRetries`.
+Rows are processed one after another, so a large file takes a while. Split big lists into smaller files that finish within `timeout`. A retry would start the whole file again from the first row, so `processCsv` does not retry unless you pass `maxRetries`.
 
 ## Errors
 
