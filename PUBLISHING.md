@@ -1,0 +1,79 @@
+# Publishing
+
+Both packages are named `genderrecognition`: one on npm, one on PyPI. After the one-time setup below, a release is a version bump and a git tag. GitHub Actions publishes it with short-lived OIDC tokens, so no npm or PyPI token is stored anywhere.
+
+## One-time setup
+
+### npm
+
+npm needs the package to exist before a trusted publisher can be added, so the first version is published by hand.
+
+1. Sign in: `npm login` (use an account with two-factor authentication).
+2. Publish the first version:
+
+   ```sh
+   cd js
+   npm ci
+   npm publish --access public
+   ```
+
+   `prepublishOnly` builds the package and runs the tests first.
+3. On npmjs.com, open the package, then **Settings → Trusted Publisher → GitHub Actions**, and enter:
+   - Organization or user: the GitHub owner of this repository
+   - Repository: this repository's name
+   - Workflow filename: `publish-js.yml`
+   - Environment name: `npm`
+4. In the same settings, under **Publishing access**, choose the option that requires two-factor authentication and disallows tokens. Later releases then only come from the workflow.
+
+### PyPI
+
+PyPI accepts a trusted publisher before the project exists, so no manual upload is needed.
+
+1. Sign in at pypi.org and open **Your account → Publishing → Add a new pending publisher → GitHub**.
+2. Enter:
+   - PyPI project name: `genderrecognition`
+   - Owner and repository name: this repository
+   - Workflow name: `publish-python.yml`
+   - Environment name: `pypi`
+3. Publish the first version by pushing its tag (see below). The project is created on that first upload.
+
+## Releasing a new version
+
+Use [semantic versioning](https://semver.org): a patch for fixes, a minor for new methods or options, a major for breaking changes. The two packages are versioned separately.
+
+### JavaScript
+
+1. Update the version in three places: `js/package.json`, `js/package-lock.json` (run `npm install --package-lock-only`) and `js/src/version.ts`. A test fails when `package.json` and `version.ts` differ.
+2. Add the changes to `js/CHANGELOG.md`.
+3. Commit, then tag and push:
+
+   ```sh
+   git tag js-v1.0.1
+   git push origin main js-v1.0.1
+   ```
+
+The `Publish JavaScript` workflow checks that the tag matches `package.json`, builds, tests and publishes with provenance.
+
+### Python
+
+1. Update the version in `python/src/genderrecognition/_version.py`.
+2. Add the changes to `python/CHANGELOG.md`.
+3. Commit, then tag and push:
+
+   ```sh
+   git tag py-v1.0.1
+   git push origin main py-v1.0.1
+   ```
+
+The `Publish Python` workflow checks that the tag matches the version, tests, builds the wheel and the source archive, and uploads them to PyPI.
+
+## Before tagging
+
+```sh
+(cd js && npm ci && npm run build && npm test && node scripts/smoke.mjs --auth-only)
+(cd python && PYTHONPATH=src python -m unittest discover -s tests && PYTHONPATH=src python scripts/smoke.py --auth-only)
+```
+
+For a full check against the live API, set `GENDERRECOGNITION_API_KEY` and run the smoke scripts without `--auth-only`. Add `--audio call.wav` and `--image photo.jpg` to test uploads. This uses a few requests from the key's quota.
+
+A published version can't be replaced. If a release is broken, publish a fixed version, then mark the broken one with `npm deprecate` or yank it on PyPI.

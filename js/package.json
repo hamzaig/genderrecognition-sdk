@@ -1,0 +1,68 @@
+{
+  "name": "genderrecognition",
+  "version": "1.0.0",
+  "description": "Official JavaScript and TypeScript client for the GenderRecognition.com API: gender, age, ethnicity and language from names; gender, age, emotion, deepfake, speaker and quality checks from voice; gender and age from photos.",
+  "keywords": [
+    "gender",
+    "gender-api",
+    "gender-detection",
+    "name-gender",
+    "voice",
+    "speech",
+    "age-estimation",
+    "deepfake-detection",
+    "speaker-verification",
+    "emotion-recognition",
+    "audio-quality",
+    "api-client",
+    "sdk"
+  ],
+  "homepage": "https://www.genderrecognition.com/docs",
+  "bugs": {
+    "url": "https://github.com/hamzaig/genderrecognition-sdk/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hamzaig/genderrecognition-sdk.git",
+    "directory": "js"
+  },
+  "license": "MIT",
+  "author": "MoonSys LTD (https://www.genderrecognition.com)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs test/*.test.cjs",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "5.9.3"
+  }
+}

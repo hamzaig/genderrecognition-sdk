@@ -1,0 +1,11 @@
+{
+  // CommonJS copy for require(). scripts/build.mjs writes dist/cjs/package.json
+  // ({"type":"commonjs"}) so Node and TypeScript read these files as CommonJS.
+  // TypeScript 5.9 is pinned: later majors drop moduleResolution "node10".
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
+    "outDir": "dist/cjs"
+  }
+}

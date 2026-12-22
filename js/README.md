@@ -1,0 +1,168 @@
+# genderrecognition
+
+The official JavaScript and TypeScript client for the [GenderRecognition.com API](https://www.genderrecognition.com/docs). It covers all 12 APIs, plus CSV processing for lists of names:
+
+- **Names:** gender, age, ethnicity and language, one at a time or a whole CSV.
+- **Voice:** gender, age, emotion, deepfake detection, audio quality and speaker verification.
+- **Photos:** gender and age.
+
+The package has no dependencies and ships types, ESM and CommonJS builds. It runs on Node.js 18 or later and other runtimes with `fetch`, such as Bun.
+
+```sh
+npm install genderrecognition
+```
+
+## Quick start
+
+Get a free API key (300 requests) at [genderrecognition.com/key](https://www.genderrecognition.com/key), then set it as `GENDERRECOGNITION_API_KEY`:
+
+```ts
+import { GenderRecognition } from "genderrecognition";
+
+const gvr = new GenderRecognition(); // or new GenderRecognition({ apiKey: "..." })
+
+const result = await gvr.genderByName({ firstName: "Alex", lastName: "Morgan" });
+console.log(result.gender, result.confidence, result.remainingRequests); // e.g. Unisex 85 2999
+```
+
+Every method returns the API's JSON response unchanged, so the response examples in the [API reference](https://www.genderrecognition.com/docs) match what you get.
+
+## Methods
+
+| Method | What it returns | Requests used |
+| --- | --- | --- |
+| [`genderByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
+| [`ageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
+| [`ethnicityByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
+| [`languageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/language-by-name) | `language`, `confidence` | 1 |
+| [`genderByVoice(file, { model })`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male, child or unknown), `confidence` | 1; `model: "v3"` uses 2 |
+| [`genderByVoiceUrl(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | the same, from a public audio URL | 1 |
+| [`voiceAge(file)`](https://www.genderrecognition.com/docs/voice/age-by-voice) | `estimated_age_years`, `probabilities` | 1 |
+| [`deepfakeVoiceDetection(file)`](https://www.genderrecognition.com/docs/voice/deep-voice-fake) | `prediction` (real or fake), `probabilities` | 1 |
+| [`speechEmotion(file)`](https://www.genderrecognition.com/docs/voice/speech-emotion-recognition) | `predicted_emotion`, `expressions` | 1 |
+| [`audioQuality(file)`](https://www.genderrecognition.com/docs/voice/audio-quality-checker) | `quality_score`, noise, volume, clipping | 1 |
+| [`speakerVerification(reference, candidate)`](https://www.genderrecognition.com/docs/voice/speaker-verification) | `same_speaker`, `similarity` | 1 |
+| [`genderByImage(file)`](https://www.genderrecognition.com/docs/image/gender-by-image) | `detections[]` with `gender`, `probability` | 1 |
+| [`ageByImage(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections[]` with `age` | 1 |
+| [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count, headers, whether the key has enough requests | 0 |
+| [`processCsv(file, { responseFormat })`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as JSON or CSV text | 1 per row |
+
+## Voice and image files
+
+File methods accept:
+
+- a local path, such as `"call.wav"`, or a `file:` URL (Node.js only);
+- a `Buffer`, `Uint8Array` or `ArrayBuffer`;
+- a `Blob` or `File`;
+- a stream, such as `fs.createReadStream()` or `response.body`;
+- `{ data, filename, contentType }`.
+
+The API accepts a file when its type or extension is supported. When the input has neither, the SDK recognises WAV, MP3, M4A, FLAC, OGG, WebM, AAC, AMR, AIFF, WMA, JPEG, PNG, WebP, GIF and BMP from the first bytes. You can also pass `filename`. Files can be up to 10 MB.
+
+```ts
+import { readFile } from "node:fs/promises";
+
+const age = await gvr.voiceAge("interview.mp3");
+const voice = await gvr.genderByVoice(await readFile("call.wav"), { model: "v3" }); // speaker-aware, 2 requests
+const fake = await gvr.deepfakeVoiceDetection(recordingBlob, { filename: "upload.webm" });
+const same = await gvr.speakerVerification("enrolled.wav", "caller.wav");
+const faces = await gvr.genderByImage("team-photo.jpg");
+
+for (const face of faces.detections) console.log(face.category, face.gender, face.probability);
+```
+
+File methods don't download web URLs, so your server never fetches an address a user typed. For audio, `genderByVoiceUrl(url)` lets the API download the file. For anything else, fetch the file yourself:
+
+```ts
+const fromUrl = await gvr.ageByImage(await (await fetch(imageUrl)).blob());
+```
+
+## CSV files of names
+
+The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no requests and tells you whether the key has enough requests left.
+
+```ts
+const check = await gvr.validateCsv("names.csv");
+if (check.userInfo.canProcess) {
+  const result = await gvr.processCsv("names.csv");
+  console.log(result.summary.processedRows, result.data[0]);
+
+  const csvText = await gvr.processCsv("names.csv", { responseFormat: "csv" }); // string
+}
+```
+
+## Errors
+
+Every error extends `GenderRecognitionError`. HTTP errors are `APIError`s, with `status`, `message`, `code`, `details` and `body`:
+
+| Class | When |
+| --- | --- |
+| `AuthenticationError` | No key (401) or an invalid key (404 "Invalid API key") |
+| `QuotaExceededError` | Not enough requests left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
+| `BadRequestError` | Other 4xx: a missing name, an unsupported file… |
+| `RateLimitError` | 429 |
+| `InternalServerError` | 5xx |
+| `NotFoundError` | 404 for anything but the key, usually a wrong `baseUrl` |
+| `APIConnectionError` | The API could not be reached |
+| `APITimeoutError` | No answer within `timeout` |
+
+```ts
+import { QuotaExceededError } from "genderrecognition";
+
+try {
+  await gvr.genderByName({ firstName: "Alex", lastName: "Morgan" });
+} catch (error) {
+  if (error instanceof QuotaExceededError) {
+    console.log(error.message, error.details?.reset_date); // upgrade at https://www.genderrecognition.com/pricing
+  } else {
+    throw error;
+  }
+}
+```
+
+Wrong arguments, such as a missing `lastName` or an unknown `model`, throw a `TypeError` before any request is sent.
+
+## Timeouts, retries and cancelling
+
+Set these on the client or on one call:
+
+```ts
+const gvr = new GenderRecognition({ timeout: 60_000, maxRetries: 3 });
+await gvr.voiceAge("long-call.wav", { timeout: 300_000, signal: AbortSignal.timeout(400_000) });
+```
+
+- **`timeout`:** milliseconds for each attempt. The default is 300000 (5 minutes).
+- **`maxRetries`:** the default is 2. Retries happen after a connection error or HTTP 408, 429, 500, 502, 503 or 504, with backoff and `Retry-After`. A timeout is not retried.
+- **`signal`:** an `AbortSignal` that cancels the call.
+
+The API tries to refund the quota of a request that fails, so a retry normally costs nothing extra. It can be charged twice only when the first attempt finished after the connection dropped. Set `maxRetries: 0` to turn retries off.
+
+Other client options:
+- **`baseUrl`:** the API address.
+- **`headers`:** extra headers for every request.
+- **`fetch`:** your own `fetch`, for example for a proxy.
+
+## CommonJS
+
+```js
+const { GenderRecognition } = require("genderrecognition");
+```
+
+## Keep the key on your server
+
+The key gives access to your quota, so call the API from server code. Don't put the key in browser or mobile app bundles.
+
+## Responsible use
+
+Results are model estimates, not facts about a person. A name, a voice or a photo can't establish anyone's gender identity, legal age or ethnicity. Don't use a result on its own to make decisions about a person.
+
+## Links
+
+- [API reference](https://www.genderrecognition.com/docs)
+- [Quotas](https://www.genderrecognition.com/docs/quotas)
+- [OpenAPI spec](https://www.genderrecognition.com/openapi.json)
+- [MCP server for AI assistants](https://www.genderrecognition.com/docs/mcp)
+- [Python package](https://pypi.org/project/genderrecognition/)
+- [Pricing](https://www.genderrecognition.com/pricing)
+
+MIT licence. © 2026 MoonSys LTD.

@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "genderrecognition"
+dynamic = ["version"]
+description = "Official Python client for the GenderRecognition.com API: gender, age, ethnicity and language from names; gender, age, emotion, deepfake, speaker and quality checks from voice; gender and age from photos."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "MoonSys LTD" }]
+keywords = [
+  "gender",
+  "gender-api",
+  "gender-detection",
+  "name-gender",
+  "voice",
+  "speech",
+  "age-estimation",
+  "deepfake-detection",
+  "speaker-verification",
+  "emotion-recognition",
+  "audio-quality",
+  "api-client",
+  "sdk",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Multimedia :: Sound/Audio :: Analysis",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://www.genderrecognition.com/docs"
+Documentation = "https://www.genderrecognition.com/docs"
+Source = "https://github.com/hamzaig/genderrecognition-sdk/tree/main/python"
+Issues = "https://github.com/hamzaig/genderrecognition-sdk/issues"
+Changelog = "https://github.com/hamzaig/genderrecognition-sdk/blob/main/python/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/genderrecognition/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/genderrecognition"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/genderrecognition", "tests", "scripts", "README.md", "CHANGELOG.md", "LICENSE"]

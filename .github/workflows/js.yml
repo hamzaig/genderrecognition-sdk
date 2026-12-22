@@ -1,0 +1,35 @@
+name: JavaScript
+
+on:
+  push:
+    branches: [main]
+    paths: ["js/**", ".github/workflows/js.yml"]
+  pull_request:
+    paths: ["js/**", ".github/workflows/js.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24, 26]
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - name: Check the package contents
+        run: npm pack --dry-run --ignore-scripts
