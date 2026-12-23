@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-23)
+
+- The type hint for the ethnicity `confidence` now says 0–100. The API reports it on the same scale as the other name endpoints since 23 December 2026. No code change.
+
 ## 1.0.0 (2026-12-23)
 
 First release.
