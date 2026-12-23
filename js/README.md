@@ -31,7 +31,7 @@ Every method returns the API's JSON response unchanged, so the response examples
 
 | Method | What it returns | Requests used |
 | --- | --- | --- |
-| [`genderByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
+| [`genderByName({ firstName, lastName? })`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
 | [`ageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicityByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
 | [`languageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/language-by-name) | `language`, `confidence` | 1 |
@@ -122,7 +122,7 @@ try {
 }
 ```
 
-Wrong arguments, such as a missing `lastName` or an unknown `model`, throw a `TypeError` before any request is sent. A file path that can't be read throws Node's own error.
+Wrong arguments, such as a missing `firstName` or an unknown `model`, throw a `TypeError` before any request is sent. A file path that can't be read throws Node's own error.
 
 ## Timeouts, retries and cancelling
 

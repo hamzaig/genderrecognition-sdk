@@ -120,10 +120,20 @@ test("name endpoints post JSON with the key and return the API's JSON", async ()
 
 test("names are checked before any request is sent", async () => {
   await withApi(undefined, async (gvr, api) => {
-    await assert.rejects(gvr.genderByName({ firstName: "Alex" }), /lastName is required/);
+    for (const method of ["ageByName", "ethnicityByName", "languageByName"]) {
+      await assert.rejects(gvr[method]({ firstName: "Alex" }), /lastName is required/);
+    }
     await assert.rejects(gvr.genderByName({ firstName: "", lastName: "Valen" }), TypeError);
     await assert.rejects(gvr.ageByName("Alex Valen"), TypeError);
     assert.equal(api.requests.length, 0);
+  });
+});
+
+test("gender by name works with a first name alone", async () => {
+  await withApi(() => ({ json: NAME_OK }), async (gvr, api) => {
+    assert.deepEqual(await gvr.genderByName({ firstName: " Maria " }), NAME_OK);
+    assert.deepEqual(await gvr.genderByName({ firstName: "Maria", lastName: "  " }), NAME_OK);
+    assert.deepEqual(api.requests.map(jsonOf), [{ firstName: "Maria" }, { firstName: "Maria" }]);
   });
 });
 

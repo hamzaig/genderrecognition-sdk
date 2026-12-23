@@ -20,6 +20,14 @@ export interface NameInput {
   lastName: string;
 }
 
+/** The name for `genderByName`, the one name call that works with a first name alone. */
+export interface GenderNameInput {
+  /** Given name, for example "Alex". */
+  firstName: string;
+  /** Family name, for example "Morgan". Optional. */
+  lastName?: string;
+}
+
 export interface GenderByNameResult extends ResultBase {
   name: string;
   gender: Loose<"Male" | "Female" | "Unisex" | "unknown">;

@@ -102,13 +102,22 @@ class Names(ApiTest):
 
     def test_names_are_checked_before_any_request(self):
         api, gvr = self.api()
-        with self.assertRaisesRegex(ValueError, "last_name is required"):
-            gvr.gender_by_name("Alex", "")
+        for call in (gvr.age_by_name, gvr.ethnicity_by_name, gvr.language_by_name):
+            with self.assertRaisesRegex(ValueError, "last_name is required"):
+                call("Alex", "")
         with self.assertRaises(ValueError):
             gvr.gender_by_name("  ", "Valen")
         with self.assertRaises(TypeError):
             gvr.age_by_name("Alex", None)  # type: ignore[arg-type]
         self.assertEqual(api.requests, [])
+
+
+class FirstNameAlone(ApiTest):
+    def test_gender_by_name_works_with_a_first_name_alone(self):
+        api, gvr = self.api(lambda r, n: {"json": NAME_OK})
+        self.assertEqual(gvr.gender_by_name(" Maria "), NAME_OK)
+        self.assertEqual(gvr.gender_by_name("Maria", "  "), NAME_OK)
+        self.assertEqual([r.json() for r in api.requests], [{"firstName": "Maria"}, {"firstName": "Maria"}])
 
 
 class Uploads(ApiTest):
@@ -433,7 +442,7 @@ class Async(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(results, [NAME_OK] * 4)
         self.assertEqual(sorted(r.json()["lastName"] for r in api.requests), ["Valen0", "Valen1", "Valen2", "Valen3"])
         with self.assertRaises(ValueError):
-            await gvr.gender_by_name("Alex", "")
+            await gvr.age_by_name("Alex", "")
         self.assertEqual(await gvr.process_csv(b"firstName,lastName\nA,B\n"), NAME_OK)
 
     async def test_async_errors(self):

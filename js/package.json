@@ -1,6 +1,6 @@
 {
   "name": "genderrecognition",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Official JavaScript and TypeScript client for the GenderRecognition.com API: gender, age, ethnicity and language from names; gender, age, emotion, deepfake, speaker and quality checks from voice; gender and age from photos.",
   "keywords": [
     "gender",

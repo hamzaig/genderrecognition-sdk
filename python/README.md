@@ -31,7 +31,7 @@ Every method returns the API's JSON response as a `dict`, unchanged, so the resp
 
 | Method | What it returns | Requests used |
 | --- | --- | --- |
-| [`gender_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
+| [`gender_by_name(first_name, last_name=None)`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
 | [`age_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicity_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
 | [`language_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/language-by-name) | `language`, `confidence` | 1 |
@@ -113,7 +113,7 @@ except QuotaExceededError as error:
     print(error.message)  # upgrade at https://www.genderrecognition.com/pricing
 ```
 
-Wrong arguments, such as an empty `last_name` or an unknown `model`, raise `ValueError` or `TypeError` before any request is sent. A file path that can't be read raises Python's own `OSError`.
+Wrong arguments, such as an empty `first_name` or an unknown `model`, raise `ValueError` or `TypeError` before any request is sent. A file path that can't be read raises Python's own `OSError`.
 
 ## Timeouts and retries
 

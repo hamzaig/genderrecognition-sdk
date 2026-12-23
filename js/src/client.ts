@@ -16,6 +16,7 @@ import type {
   GenderByVoiceResult,
   LanguageByNameResult,
   NameInput,
+  GenderNameInput,
   ProcessCsvOptions,
   SpeakerVerificationResult,
   SpeechEmotionResult,
@@ -89,9 +90,12 @@ export class GenderRecognition {
 
   // Names --------------------------------------------------------------------
 
-  /** Gender most often associated with a first and last name. A name cannot tell a person's gender identity. */
-  async genderByName(name: NameInput, options?: RequestOptions): Promise<GenderByNameResult> {
-    return this.#json("/v1/voice-gender-recognition/api/name", nameBody(name), options);
+  /**
+   * Gender most often associated with a name. `lastName` is optional here (the other name
+   * calls need it). A name cannot tell a person's gender identity.
+   */
+  async genderByName(name: GenderNameInput, options?: RequestOptions): Promise<GenderByNameResult> {
+    return this.#json("/v1/voice-gender-recognition/api/name", nameBody(name, false), options);
   }
 
   /** Typical age associated with a first and last name: a rough statistical estimate, not a person's age. */
@@ -233,13 +237,14 @@ export class GenderRecognition {
   }
 }
 
-function nameBody(name: NameInput): NameInput {
+function nameBody(name: GenderNameInput, needsLastName = true): GenderNameInput {
   if (!name || typeof name !== "object") throw new TypeError("Pass the name as { firstName, lastName }.");
   const firstName = typeof name.firstName === "string" ? name.firstName.trim() : "";
   const lastName = typeof name.lastName === "string" ? name.lastName.trim() : "";
   if (!firstName) throw new TypeError("firstName is required.");
-  if (!lastName) throw new TypeError("lastName is required: the API needs both names.");
-  return { firstName, lastName };
+  if (lastName) return { firstName, lastName };
+  if (needsLastName) throw new TypeError("lastName is required: this call needs both names.");
+  return { firstName };
 }
 
 function named(file: FileInput, filename: string | undefined): FileInput {

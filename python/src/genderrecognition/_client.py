@@ -86,9 +86,10 @@ class GenderRecognition:
 
     # Names -------------------------------------------------------------------
 
-    def gender_by_name(self, first_name: str, last_name: str, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> GenderByNameResult:
-        """Gender most often associated with a first and last name. A name cannot tell a person's gender identity."""
-        return cast(GenderByNameResult, self._json("/v1/voice-gender-recognition/api/name", _name_body(first_name, last_name), timeout, max_retries))
+    def gender_by_name(self, first_name: str, last_name: Optional[str] = None, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> GenderByNameResult:
+        """Gender most often associated with a name. ``last_name`` is optional here (the other
+        name calls need it). A name cannot tell a person's gender identity."""
+        return cast(GenderByNameResult, self._json("/v1/voice-gender-recognition/api/name", _name_body(first_name, last_name, False), timeout, max_retries))
 
     def age_by_name(self, first_name: str, last_name: str, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> AgeByNameResult:
         """Typical age associated with a first and last name: a rough statistical estimate, not a person's age."""
@@ -291,8 +292,8 @@ class AsyncGenderRecognition:
     def __repr__(self) -> str:
         return f"{type(self).__name__}(base_url={self._client._core.base_url!r})"
 
-    async def gender_by_name(self, first_name: str, last_name: str, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> GenderByNameResult:
-        """Gender most often associated with a first and last name."""
+    async def gender_by_name(self, first_name: str, last_name: Optional[str] = None, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> GenderByNameResult:
+        """Gender most often associated with a name. ``last_name`` is optional here."""
         return await asyncio.to_thread(self._client.gender_by_name, first_name, last_name, timeout=timeout, max_retries=max_retries)
 
     async def age_by_name(self, first_name: str, last_name: str, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> AgeByNameResult:
@@ -404,15 +405,19 @@ class AsyncGenderRecognition:
         return cast(Union[CsvProcessResult, str], result)
 
 
-def _name_body(first_name: Any, last_name: Any) -> Dict[str, str]:
+def _name_body(first_name: Any, last_name: Any, needs_last_name: bool = True) -> Dict[str, str]:
+    if last_name is None and not needs_last_name:
+        last_name = ""
     if not isinstance(first_name, str) or not isinstance(last_name, str):
         raise TypeError("first_name and last_name must be strings.")
     first, last = first_name.strip(), last_name.strip()
     if not first:
         raise ValueError("first_name is required.")
-    if not last:
-        raise ValueError("last_name is required: the API needs both names.")
-    return {"firstName": first, "lastName": last}
+    if last:
+        return {"firstName": first, "lastName": last}
+    if needs_last_name:
+        raise ValueError("last_name is required: this call needs both names.")
+    return {"firstName": first}
 
 
 def _positive(value: Any, name: str) -> float:
