@@ -34,7 +34,7 @@ class EthnicityByNameResult(_Result):
     name: str
     #: None when no estimate could be made.
     ethnicity: Optional[str]
-    #: Usually 0–100; 0 when there is no estimate.
+    #: A decimal from 0 to 1 (the other name endpoints use 0–100); 0 when there is no estimate.
     confidence: float
 
 

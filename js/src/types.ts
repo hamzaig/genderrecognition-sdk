@@ -39,7 +39,7 @@ export interface EthnicityByNameResult extends ResultBase {
   name: string;
   /** `null` when no estimate could be made. */
   ethnicity: string | null;
-  /** Usually 0–100; 0 when there is no estimate. */
+  /** A decimal from 0 to 1 (the other name endpoints use 0–100); 0 when there is no estimate. */
   confidence: number;
 }
 
