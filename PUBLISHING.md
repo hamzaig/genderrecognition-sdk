@@ -77,3 +77,24 @@ The `Publish Python` workflow checks that the tag matches the version, tests, bu
 For a full check against the live API, set `GENDERRECOGNITION_API_KEY` and run the smoke scripts without `--auth-only`. Add `--audio call.wav` and `--image photo.jpg` to test uploads. This uses a few requests from the key's quota.
 
 A published version can't be replaced. If a release is broken, publish a fixed version, then mark the broken one with `npm deprecate` or yank it on PyPI.
+
+## MCP Registry listing
+
+The hosted MCP server (`https://www.genderrecognition.com/mcp`) is listed in the official
+[MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.hamzaig/genderrecognition`.
+The entry is `mcp/server.json`; the server itself is not in this repository.
+
+To publish a change:
+
+1. Edit `mcp/server.json` and raise its `version` (a published version cannot be changed).
+2. Commit, then tag and push:
+
+   ```bash
+   git tag mcp-v1.0.1
+   git push origin main mcp-v1.0.1
+   ```
+
+The `Publish MCP listing` workflow checks the tag against `server.json`, checks that the server
+answers, verifies the `mcp-publisher` download with Sigstore and publishes with GitHub's OIDC token.
+No secret is stored. The registry is in preview, so its rules may change.
+

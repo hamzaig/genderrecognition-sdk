@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hamzaig/genderrecognition",
+  "title": "GenderRecognition.com",
+  "description": "Estimate gender, age and more from names, photos and voice; search the API docs.",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.genderrecognition.com/docs/mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.genderrecognition.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your GenderRecognition.com API key. The API tools need it; the documentation tools work without it.",
+          "isRequired": false,
+          "isSecret": true,
+          "value": "Bearer {api_key}",
+          "variables": {
+            "api_key": {
+              "description": "API key from https://www.genderrecognition.com/key (300 free requests on a new account)",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
