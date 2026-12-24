@@ -150,6 +150,30 @@ Other client options:
 const { GenderRecognition } = require("genderrecognition");
 ```
 
+## MCP server
+
+The package includes a local [Model Context Protocol](https://modelcontextprotocol.io) server, so a coding agent or a chat app can call the API as tools. It runs on your computer, which lets the tools read local audio, image and CSV files by path.
+
+```json
+{
+  "mcpServers": {
+    "genderrecognition": {
+      "command": "npx",
+      "args": ["-y", "genderrecognition"],
+      "env": { "GENDERRECOGNITION_API_KEY": "your_api_key" }
+    }
+  }
+}
+```
+
+In Claude Code:
+
+```bash
+claude mcp add genderrecognition -e GENDERRECOGNITION_API_KEY=your_api_key -- npx -y genderrecognition
+```
+
+It has 14 tools: `gender_by_name`, `age_by_name`, `ethnicity_by_name`, `language_by_name`, `gender_by_voice`, `voice_age`, `deepfake_voice_detection`, `speech_emotion`, `audio_quality`, `speaker_verification`, `gender_by_image`, `age_by_image`, `validate_csv` and `process_csv`. Each call spends credits from your key, the same as a direct API call. There is also a hosted server at `https://www.genderrecognition.com/mcp`, which needs no install but cannot read your local files.
+
 ## Keep the key on your server
 
 The key gives access to your quota, so call the API from server code. Don't put the key in browser or mobile app bundles.

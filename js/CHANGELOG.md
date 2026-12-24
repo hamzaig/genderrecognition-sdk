@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (2026-12-24)
+
+- A local MCP server comes with the package: `npx -y genderrecognition` gives a coding agent or a chat app 14 tools (names, voice, images, CSV) that can read files on your computer. It needs `GENDERRECOGNITION_API_KEY` and adds no dependencies. See "MCP server" in the README.
+
 ## 1.1.0 (2026-12-24)
 
 - Gender by name works with a first name alone: `genderByName({ firstName: "Maria" })`. `lastName` stays required for age, ethnicity and language, as in the API.
