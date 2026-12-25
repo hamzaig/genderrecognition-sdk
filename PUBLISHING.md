@@ -175,3 +175,13 @@ The npm package `n8n-nodes-genderrecognition`. n8n only verifies a version that 
 2. On npmjs.com, open the package, then **Settings → Trusted Publisher → GitHub Actions**: this repository, workflow `publish-n8n.yml`, environment `npm`.
 3. Every later version: raise `version` in `n8n/package.json` (and `npm install --package-lock-only`), commit, then tag `n8n-vX.Y.Z` and push the tag.
 4. To ask n8n to verify the node (so n8n Cloud users can install it), submit a workflow-published version at https://creators.n8n.io/nodes.
+
+## Zapier integration (`zapier/`)
+
+The Zapier app is `GenderRecognition` (id 254174 on developer.zapier.com). It is built with the Zapier Platform CLI, so the code here is the source of truth and the visual builder is not used.
+
+1. Sign in once on the machine that pushes: `npx zapier-platform-cli login` (it stores a deploy key in `~/.zapierrc`).
+2. Check and upload a version: `cd zapier && npm ci --ignore-scripts && npm test && npx zapier-platform-cli validate && npx zapier-platform-cli push`.
+3. A new version: raise `version` in `zapier/package.json`, push, then `npx zapier-platform-cli promote <version>` once Zapier has approved the integration.
+4. Publishing to the Zapier directory is requested on developer.zapier.com (**Publish**); Zapier reviews it first.
+

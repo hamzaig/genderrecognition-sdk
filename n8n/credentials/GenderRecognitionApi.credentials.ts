@@ -36,14 +36,12 @@ export class GenderRecognitionApi implements ICredentialType {
 		},
 	};
 
-	// The test is one name lookup (1 credit): a valid key answers 200, a wrong key 401.
+	// Checks the key and reads the balance. It costs no credits.
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: 'https://api.genderrecognition.com',
-			url: '/v1/voice-gender-recognition/api/name',
-			method: 'POST',
-			body: { firstName: 'Alex' },
-			json: true,
+			url: '/v1/account',
+			method: 'GET',
 		},
 	};
 }

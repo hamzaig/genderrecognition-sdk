@@ -79,7 +79,7 @@ const properties: INodeProperties[] = [
 			{ name: 'Get Emotion', value: 'emotion', action: 'Get the emotion of a voice', description: 'Detect the emotion in speech (5 credits)' },
 			{ name: 'Get Gender', value: 'gender', action: 'Get the gender of a voice', description: 'Detect the speaker gender from an audio file (5 credits)' },
 			{ name: 'Get Gender (V2, Whole Clip)', value: 'genderV2', action: 'Get the gender of a voice with the v2 model', description: 'Detect the speaker gender over the whole clip (5 credits)' },
-			{ name: 'Get Gender (V3, Speaker Aware)', value: 'genderV3', action: 'Get the gender of each speaker in a recording', description: 'Detect gender per speaker in a recording (10 credits)' },
+			{ name: 'Get Gender (V3, Speaker Aware)', value: 'genderV3', action: 'Get the gender of the main speaker in a recording', description: 'Detect the gender of the main speaker in a call or interview (10 credits)' },
 			{ name: 'Get Gender From URL', value: 'genderFromUrl', action: 'Get the gender of a voice from a URL', description: 'Detect the speaker gender from audio at a public URL (5 credits)' },
 			{ name: 'Verify Speaker', value: 'speakerVerification', action: 'Compare two voices', description: 'Check whether two recordings are the same speaker (5 credits)' },
 		],

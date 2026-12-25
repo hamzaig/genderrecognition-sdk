@@ -8,7 +8,7 @@ In n8n, open **Settings → Community Nodes → Install** and enter `n8n-nodes-g
 
 ## Credentials
 
-Create a free API key on the [API key page](https://www.genderrecognition.com/key) (a new account gets 300 credits, no card needed). In n8n, add a **GenderRecognition API** credential and paste the key. The credential test makes one name lookup, which uses 1 credit.
+Create a free API key on the [API key page](https://www.genderrecognition.com/key) (a new account gets 300 credits, no card needed). In n8n, add a **GenderRecognition API** credential and paste the key. The credential test checks the key and uses no credits.
 
 ## Operations
 

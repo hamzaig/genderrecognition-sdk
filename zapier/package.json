@@ -1,0 +1,19 @@
+{
+  "name": "zapier-genderrecognition",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Zapier integration for the GenderRecognition.com API",
+  "homepage": "https://www.genderrecognition.com/docs/no-code",
+  "license": "MIT",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "form-data": "4.0.4",
+    "zapier-platform-core": "19.4.0"
+  }
+}
