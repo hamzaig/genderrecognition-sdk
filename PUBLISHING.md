@@ -100,7 +100,7 @@ No secret is stored. The registry is in preview, so its rules may change.
 
 ## SDKs not published yet
 
-Go, PHP, Ruby, Java, .NET, Rust, Swift and Dart are at 1.0.0 in this repository. None has a publish workflow yet. First release of each:
+Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP, Ruby, Java, .NET, Rust and Dart are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
 
 | SDK | Registry | Account or setup needed | First release |
 | --- | --- | --- | --- |
