@@ -1,6 +1,6 @@
 # Postman collection for the GenderRecognition.com API
 
-`GenderRecognition.postman_collection.json` has one request for each of the 17 API endpoints, grouped into Name, CSV, Voice and Image folders.
+`GenderRecognition.postman_collection.json` has one request for each of the 17 API endpoints, grouped into Name, CSV, Voice and Image folders, plus an Account request that checks the key and the balance.
 
 ## Use it
 
