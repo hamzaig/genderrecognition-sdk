@@ -2,6 +2,8 @@
 
 Source of the `GenderRecognition` app on [Zapier](https://zapier.com), built with the Zapier Platform CLI. It calls the [GenderRecognition.com API](https://www.genderrecognition.com/developer-api).
 
+The app is in early access: add it to your Zapier account with the [invite link](https://zapier.com/developer/public-invite/254174/92631e6de86a9a7434908d7e72bd7393/).
+
 ## Connection
 
 One field: the API key, sent in the `apiKey` header. Create a free key on the [API key page](https://www.genderrecognition.com/key). Zapier tests the key with `GET /v1/account`, which uses no credits.
