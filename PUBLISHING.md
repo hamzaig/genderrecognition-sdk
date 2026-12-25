@@ -100,7 +100,7 @@ No secret is stored. The registry is in preview, so its rules may change.
 
 ## SDKs not published yet
 
-Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Ruby, Java, .NET, Rust and Dart are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
+Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Rust 1.0.0 is on crates.io since 2026-12-25; later versions go out by tag (see below). Ruby, Java, .NET and Dart are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
 
 | SDK | Registry | Account or setup needed | First release |
 | --- | --- | --- | --- |
@@ -129,4 +129,11 @@ git subtree split --prefix=php -b php-split
 git push https://github.com/hamzaig/genderrecognition-php.git php-split:main
 git push https://github.com/hamzaig/genderrecognition-php.git php-split:refs/tags/vX.Y.Z
 ```
+
+### Releasing Rust
+
+crates.io trusts the workflow `publish-rust.yml` of this repository (crate settings, Trusted Publishing), so no token is stored.
+
+1. Bump `version` in `rust/Cargo.toml` and add a `rust/CHANGELOG.md` entry; merge to `main`.
+2. Tag that commit `rust-vX.Y.Z` and push the tag. The workflow checks the tag against `Cargo.toml`, runs the tests and publishes.
 

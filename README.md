@@ -19,7 +19,7 @@ Official client libraries for the [GenderRecognition.com API](https://www.gender
 | Swift | Swift Package Manager, this repository's URL | [swift/README.md](swift/README.md) |
 | Dart and Flutter | `dart pub add genderrecognition` | [dart/README.md](dart/README.md) |
 
-JavaScript, Python, Go, Swift and PHP are released. The other five are in this repository at version 1.0.0 and are not on their registries yet; until then, use them from source.
+JavaScript, Python, Go, Swift, PHP and Rust are released. The other four are in this repository at version 1.0.0 and are not on their registries yet; until then, use them from source.
 
 All SDKs cover the same API methods, with the same errors, timeouts and retries. Get a free API key (300 credits) at [genderrecognition.com/key](https://www.genderrecognition.com/key).
 
