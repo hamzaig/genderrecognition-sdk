@@ -38,6 +38,30 @@
   ],
   "item": [
     {
+      "name": "Account",
+      "item": [
+        {
+          "name": "Check Key and Balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/account",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "account"
+              ]
+            },
+            "description": "Tells you whether the API key is valid and how many credits are left. It is not counted as an API call.\n\n**Credits:** 0\n\nReference: https://www.genderrecognition.com/docs/authentication"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Name APIs",
       "description": "Predictions from a first and last name. Each call uses 1 credit.",
       "item": [
