@@ -151,3 +151,10 @@ rubygems.org trusts the workflow `publish-ruby.yml` of this repository (trusted 
 1. Bump `GenderRecognition::VERSION` in `ruby/lib/genderrecognition/version.rb` and add a `ruby/CHANGELOG.md` entry; merge to `main`.
 2. Tag that commit `ruby-vX.Y.Z` and push the tag. The workflow checks the tag against the version, runs the tests, builds the gem and pushes it.
 
+### Releasing .NET
+
+nuget.org trusts the workflow `publish-dotnet.yml` of this repository (account settings, Trusted Publishing), so no API key is stored.
+
+1. Bump `<Version>` in `dotnet/src/GenderRecognition/GenderRecognition.csproj` and add a `dotnet/CHANGELOG.md` entry; merge to `main`.
+2. Tag that commit `dotnet-vX.Y.Z` and push the tag. The workflow checks the tag against the version, runs the tests on both builds, packs and pushes.
+
