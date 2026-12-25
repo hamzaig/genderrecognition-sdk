@@ -100,7 +100,7 @@ No secret is stored. The registry is in preview, so its rules may change.
 
 ## SDKs not published yet
 
-Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP, Ruby, Java, .NET, Rust and Dart are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
+Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Ruby, Java, .NET, Rust and Dart are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
 
 | SDK | Registry | Account or setup needed | First release |
 | --- | --- | --- | --- |
@@ -118,4 +118,15 @@ Notes:
 - A plain `1.0.0` tag (Swift) versions the whole repository for Swift users; later Swift releases need their own plain tags.
 - crates.io and Maven Central versions cannot be deleted. Check the README and version before the first publish.
 - After a first release, add a tag-triggered publish workflow with trusted publishing where the registry offers it (crates.io, rubygems.org, nuget.org, pub.dev), as done for npm and PyPI.
+
+### Releasing PHP
+
+Packagist reads the mirror repository `hamzaig/genderrecognition-php`, which holds only the `php/` folder. Its GitHub hook tells Packagist about new tags. Never edit the mirror by hand.
+
+```sh
+# after the version bump (GenderRecognition::VERSION, php/CHANGELOG.md) is on main
+git subtree split --prefix=php -b php-split
+git push https://github.com/hamzaig/genderrecognition-php.git php-split:main
+git push https://github.com/hamzaig/genderrecognition-php.git php-split:refs/tags/vX.Y.Z
+```
 
