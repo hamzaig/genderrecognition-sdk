@@ -19,7 +19,7 @@ Official client libraries for the [GenderRecognition.com API](https://www.gender
 | Swift | Swift Package Manager, this repository's URL | [swift/README.md](swift/README.md) |
 | Dart and Flutter | `dart pub add genderrecognition` | [dart/README.md](dart/README.md) |
 
-All SDKs are released except Java, which is in this repository at version 1.0.0 and is not on Maven Central yet; until then, build it from source.
+All ten SDKs are released on their registries.
 
 All SDKs cover the same API methods, with the same errors, timeouts and retries. Get a free API key (300 credits) at [genderrecognition.com/key](https://www.genderrecognition.com/key).
 

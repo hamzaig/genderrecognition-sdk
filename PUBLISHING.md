@@ -100,7 +100,7 @@ No secret is stored. The registry is in preview, so its rules may change.
 
 ## SDKs not published yet
 
-Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Rust 1.0.0 is on crates.io since 2026-12-25; later versions go out by tag (see below). Dart 1.0.0 is on pub.dev since 2026-12-25; later versions go out by tag (see below). Ruby 1.0.0 is on rubygems.org since 2026-12-25, released by tag (see below). .NET 1.0.0 is on nuget.org since 2026-12-25, released by tag (see below). Java is at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
+Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Rust 1.0.0 is on crates.io since 2026-12-25; later versions go out by tag (see below). Dart 1.0.0 is on pub.dev since 2026-12-25; later versions go out by tag (see below). Ruby 1.0.0 is on rubygems.org since 2026-12-25, released by tag (see below). .NET 1.0.0 is on nuget.org since 2026-12-25, released by tag (see below). Java 1.0.0 is on Maven Central since 2026-12-25 (see below). None has a publish workflow yet. First release of each:
 
 | SDK | Registry | Account or setup needed | First release |
 | --- | --- | --- | --- |
@@ -157,4 +157,13 @@ nuget.org trusts the workflow `publish-dotnet.yml` of this repository (account s
 
 1. Bump `<Version>` in `dotnet/src/GenderRecognition/GenderRecognition.csproj` and add a `dotnet/CHANGELOG.md` entry; merge to `main`.
 2. Tag that commit `dotnet-vX.Y.Z` and push the tag. The workflow checks the tag against the version, runs the tests on both builds, packs and pushes.
+
+### Releasing Java
+
+Maven Central has no tag-triggered workflow here: the bundle is built and signed on the maintainer's machine and uploaded in the Central Portal. The namespace `com.genderrecognition` is verified for the Portal account that signs in with GitHub.
+
+1. Bump `<version>` in `java/pom.xml` and add a `java/CHANGELOG.md` entry; merge to `main`.
+2. Run `java/scripts/bundle.sh <output folder>`. It builds and tests in Docker, signs with the release key in the Docker volume `gvr-maven-gpg` and writes `genderrecognition-X.Y.Z-bundle.zip`. On a machine without that volume, restore the key first (`gpg --import` of the backed-up secret key into the volume); otherwise the script creates a new key and sends its public half to keyserver.ubuntu.com.
+3. At central.sonatype.com open Publish, Publish Component, upload the zip, wait for "Validated", then press Publish. A published version cannot be changed or deleted.
+4. The files reach repo1.maven.org within about ten minutes. Recent Maven versions also check Central's list of known path prefixes, which is refreshed about daily; until a brand-new namespace is on it they refuse the download ("NOT allowed from central"). This only affects the first release of a namespace.
 
