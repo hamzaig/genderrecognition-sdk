@@ -1,0 +1,606 @@
+{
+  "info": {
+    "name": "GenderRecognition.com API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Official Postman collection for the GenderRecognition.com API: gender, age, ethnicity and language by name; CSV processing; gender, age, emotion, deepfake detection, audio quality and speaker verification by voice; gender and age by image.\n\n**Set up**\n\n1. Create a free API key at https://www.genderrecognition.com/key (300 free credits, no card).\n2. Open the collection's **Variables** tab and paste the key as the current value of `apiKey`.\n3. Open a request and press **Send**. For file requests, choose a file in the **Body** tab first.\n\nEvery request sends the key in the `apiKey` header. Every response includes `remainingRequests`, the credits you have left. An invalid key returns `401`, and a balance that cannot cover the call returns `402` with nothing charged.\n\nDocs: https://www.genderrecognition.com/docs\nSDKs for ten languages: https://github.com/hamzaig/genderrecognition-sdk\n\nResults are model estimates, not facts about a person. Do not use a result on its own to make a decision about someone."
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "apiKey",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.genderrecognition.com",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Name APIs",
+      "description": "Predictions from a first and last name. Each call uses 1 credit.",
+      "item": [
+        {
+          "name": "Gender by Name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "name"
+              ]
+            },
+            "description": "Predicts the likely gender of a name. `lastName` is optional for this call.\n\n**Credits:** 1\n\nReference: https://www.genderrecognition.com/docs/name/gender-by-name",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alex\",\n  \"lastName\": \"Morgan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Age by Name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/age",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "age"
+              ]
+            },
+            "description": "Estimates the likely age of a person with this name.\n\n**Credits:** 1\n\nReference: https://www.genderrecognition.com/docs/name/age-by-name",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alex\",\n  \"lastName\": \"Morgan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ethnicity by Name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/ethnicity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "ethnicity"
+              ]
+            },
+            "description": "Predicts the likely ethnicity for a name.\n\n**Credits:** 1\n\nReference: https://www.genderrecognition.com/docs/name/ethnicity-by-name",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alex\",\n  \"lastName\": \"Morgan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Language by Name",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/language",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "language"
+              ]
+            },
+            "description": "Predicts the likely language for a name.\n\n**Credits:** 1\n\nReference: https://www.genderrecognition.com/docs/name/language-by-name",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Alex\",\n  \"lastName\": \"Morgan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CSV processing",
+      "description": "Run the four name predictions on a CSV file of names. The file needs `firstName` or `first_name`, and `lastName` or `last_name`, columns.",
+      "item": [
+        {
+          "name": "Validate a CSV file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/csv/validate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "csv",
+                "validate"
+              ]
+            },
+            "description": "Checks the columns and the row count, and that your balance covers the file. Nothing is charged.\n\n**Credits:** 0\n\nReference: https://www.genderrecognition.com/docs/name/csv-processing",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Process a CSV file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "csv"
+              ]
+            },
+            "description": "Returns gender, age, ethnicity and language for every row. Rows are processed one after another, so split big lists into smaller files.\n\n**Credits:** 1 per row\n\nReference: https://www.genderrecognition.com/docs/name/csv-processing",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                },
+                {
+                  "key": "responseFormat",
+                  "value": "json",
+                  "type": "text",
+                  "description": "`json` (default) or `csv`"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Voice APIs",
+      "description": "Predictions from an audio file , up to 10 MB.",
+      "item": [
+        {
+          "name": "Gender by Voice",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api"
+              ]
+            },
+            "description": "Predicts the speaker's gender from an audio file.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/gender-by-voice",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gender by Voice V2 (whole clip)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "v2"
+              ]
+            },
+            "description": "Analyses the whole clip instead of a short sample.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/gender-by-voice",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gender by Voice V3 (speaker-aware)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/v3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "v3"
+              ]
+            },
+            "description": "Separates the speakers in the recording before it answers.\n\n**Credits:** 10\n\nReference: https://www.genderrecognition.com/docs/voice/gender-by-voice",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gender by Voice from a URL",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-gender-recognition/api/url",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-gender-recognition",
+                "api",
+                "url"
+              ]
+            },
+            "description": "The API downloads the audio from a public URL.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/gender-by-voice",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://example.com/audio/sample.wav\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Age by Voice",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/voice-age/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "voice-age",
+                "api"
+              ]
+            },
+            "description": "Estimates the speaker's age from an audio file.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/age-by-voice",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deepfake Voice Detection",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/deep-voice-fake/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "deep-voice-fake",
+                "api"
+              ]
+            },
+            "description": "Tells whether a voice is likely real or synthetic (cloned or generated).\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/deep-voice-fake",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Speech Emotion Recognition",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/speech-emotion/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "speech-emotion",
+                "api"
+              ]
+            },
+            "description": "Recognises the emotion in a speaker's voice.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/speech-emotion-recognition",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Audio Quality Checker",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/audio/quality/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "audio",
+                "quality",
+                "api"
+              ]
+            },
+            "description": "Measures the technical quality of a recording.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/audio-quality-checker",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Speaker Verification",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/speaker-verification/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "speaker-verification",
+                "api"
+              ]
+            },
+            "description": "Compares two recordings and tells whether the same person is speaking.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/voice/speaker-verification",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "reference",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                },
+                {
+                  "key": "candidate",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Image APIs",
+      "description": "Predictions for each face found in an image (JPEG, PNG, WebP, BMP or GIF), up to 10 MB.",
+      "item": [
+        {
+          "name": "Gender by Image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/image-gender/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "image-gender",
+                "api"
+              ]
+            },
+            "description": "Detects faces and predicts the gender of each.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/image/gender-by-image",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Age by Image",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/image-gender/api/age",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "image-gender",
+                "api",
+                "age"
+              ]
+            },
+            "description": "Detects faces and estimates the age of each.\n\n**Credits:** 5\n\nReference: https://www.genderrecognition.com/docs/image/age-by-image",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Choose a file, up to 10 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

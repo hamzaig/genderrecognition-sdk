@@ -50,6 +50,8 @@ voice = gvr.voice_age("interview.mp3")
 - [API reference](https://www.genderrecognition.com/docs) and the [OpenAPI spec](https://www.genderrecognition.com/openapi.json)
 - [MCP server](https://www.genderrecognition.com/docs/mcp) for Claude, ChatGPT and other AI assistants
 
+- **Postman:** a [collection](postman/) with one request for each endpoint.
+
 ## Development
 
 JavaScript (Node.js 18 or later):
