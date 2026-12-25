@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-genderrecognition",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "n8n community node for the GenderRecognition.com API: gender, age, ethnicity and language from a name, and gender, age, emotion, deepfake and speaker checks from audio and images",
   "license": "MIT",
   "homepage": "https://www.genderrecognition.com/docs/no-code",
@@ -17,7 +17,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/hamzaig/genderrecognition-sdk.git",
+    "url": "git+https://github.com/hamzaig/genderrecognition-sdk.git",
     "directory": "n8n"
   },
   "scripts": {
@@ -29,6 +29,7 @@
   },
   "files": [
     "dist",
+    "!dist/tsconfig.tsbuildinfo",
     "README.md",
     "LICENSE"
   ],
