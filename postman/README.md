@@ -4,6 +4,10 @@
 
 ## Use it
 
+The quickest way is to fork it from the public Postman workspace: https://www.postman.com/hamzaig-3995145/genderrecognition-com-api
+
+Or import the file yourself:
+
 1. In Postman choose **Import** and paste this link:
    `https://raw.githubusercontent.com/hamzaig/genderrecognition-sdk/main/postman/GenderRecognition.postman_collection.json`
 2. Create a free API key at https://www.genderrecognition.com/key (300 free credits, no card).
