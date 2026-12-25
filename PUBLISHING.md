@@ -100,7 +100,7 @@ No secret is stored. The registry is in preview, so its rules may change.
 
 ## SDKs not published yet
 
-Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Rust 1.0.0 is on crates.io since 2026-12-25; later versions go out by tag (see below). Dart 1.0.0 is on pub.dev since 2026-12-25; later versions go out by tag (see below). Ruby, Java and .NET are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
+Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Rust 1.0.0 is on crates.io since 2026-12-25; later versions go out by tag (see below). Dart 1.0.0 is on pub.dev since 2026-12-25; later versions go out by tag (see below). Ruby 1.0.0 is on rubygems.org since 2026-12-25, released by tag (see below). Java and .NET are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
 
 | SDK | Registry | Account or setup needed | First release |
 | --- | --- | --- | --- |
