@@ -14,7 +14,7 @@ pip install genderrecognition
 
 ## Quick start
 
-Get a free API key (300 requests) at [genderrecognition.com/key](https://www.genderrecognition.com/key), then set it as `GENDERRECOGNITION_API_KEY`:
+Get a free API key (300 credits) at [genderrecognition.com/key](https://www.genderrecognition.com/key), then set it as `GENDERRECOGNITION_API_KEY`:
 
 ```python
 from genderrecognition import GenderRecognition
@@ -22,29 +22,29 @@ from genderrecognition import GenderRecognition
 gvr = GenderRecognition()  # or GenderRecognition("your-api-key")
 
 result = gvr.gender_by_name("Alex", "Morgan")
-print(result["gender"], result["confidence"], result["remainingRequests"])  # e.g. Unisex 85 2999
+print(result["gender"], result["confidence"], result["remainingRequests"])  # e.g. Unisex 85 299
 ```
 
 Every method returns the API's JSON response as a `dict`, unchanged, so the response examples in the [API reference](https://www.genderrecognition.com/docs) match what you get. TypedDicts such as `GenderByNameResult` describe the fields for your editor.
 
 ## Methods
 
-| Method | What it returns | Requests used |
+| Method | What it returns | Credits used |
 | --- | --- | --- |
 | [`gender_by_name(first_name, last_name=None)`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
 | [`age_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicity_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
 | [`language_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/language-by-name) | `language`, `confidence` | 1 |
-| [`gender_by_voice(file, model="v1")`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male or unknown), `confidence` | 1; `model="v3"` uses 2 |
-| [`gender_by_voice_url(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender`, from a public audio URL (no `confidence`) | 1 |
-| [`voice_age(file)`](https://www.genderrecognition.com/docs/voice/age-by-voice) | `estimated_age_years`, `probabilities` | 1 |
-| [`deepfake_voice_detection(file)`](https://www.genderrecognition.com/docs/voice/deep-voice-fake) | `prediction` (real or fake), `probabilities` | 1 |
-| [`speech_emotion(file)`](https://www.genderrecognition.com/docs/voice/speech-emotion-recognition) | `predicted_emotion`, `expressions` | 1 |
-| [`audio_quality(file)`](https://www.genderrecognition.com/docs/voice/audio-quality-checker) | `quality_score`, noise, volume, clipping | 1 |
-| [`speaker_verification(reference, candidate)`](https://www.genderrecognition.com/docs/voice/speaker-verification) | `same_speaker`, `similarity` | 1 |
-| [`gender_by_image(file)`](https://www.genderrecognition.com/docs/image/gender-by-image) | `detections` with `gender`, `probability` | 1 |
-| [`age_by_image(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections` with `age` | 1 |
-| [`validate_csv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; raises if the key has too few requests | 0 |
+| [`gender_by_voice(file, model="v1")`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male or unknown), `confidence` | 5; `model="v3"` uses 10 |
+| [`gender_by_voice_url(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender`, from a public audio URL (no `confidence`) | 5 |
+| [`voice_age(file)`](https://www.genderrecognition.com/docs/voice/age-by-voice) | `estimated_age_years`, `probabilities` | 5 |
+| [`deepfake_voice_detection(file)`](https://www.genderrecognition.com/docs/voice/deep-voice-fake) | `prediction` (real or fake), `probabilities` | 5 |
+| [`speech_emotion(file)`](https://www.genderrecognition.com/docs/voice/speech-emotion-recognition) | `predicted_emotion`, `expressions` | 5 |
+| [`audio_quality(file)`](https://www.genderrecognition.com/docs/voice/audio-quality-checker) | `quality_score`, noise, volume, clipping | 5 |
+| [`speaker_verification(reference, candidate)`](https://www.genderrecognition.com/docs/voice/speaker-verification) | `same_speaker`, `similarity` | 5 |
+| [`gender_by_image(file)`](https://www.genderrecognition.com/docs/image/gender-by-image) | `detections` with `gender`, `probability` | 5 |
+| [`age_by_image(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections` with `age` | 5 |
+| [`validate_csv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; raises if the key has too few credits | 0 |
 | [`process_csv(file, response_format="json")`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as a dict or CSV text | 1 per row |
 
 ## Voice and image files
@@ -60,7 +60,7 @@ The API checks each file's extension and type. The package takes them from the f
 
 ```python
 age = gvr.voice_age("interview.mp3")
-voice = gvr.gender_by_voice("call.wav", model="v3")  # speaker-aware, 2 requests
+voice = gvr.gender_by_voice("call.wav", model="v3")  # speaker-aware, 10 credits
 fake = gvr.deepfake_voice_detection(recording_bytes, filename="upload.webm")
 same = gvr.speaker_verification("enrolled.wav", "caller.wav")
 faces = gvr.gender_by_image("team-photo.jpg")
@@ -75,13 +75,13 @@ File methods don't download web URLs, so your server never fetches an address a 
 
 ## CSV files of names
 
-The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no requests, and raises `QuotaExceededError` when the key has fewer requests left than the file has rows.
+The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no credits, and raises `QuotaExceededError` when the key has fewer requests left than the file has rows.
 
 ```python
 check = gvr.validate_csv("names.csv")
-print(check["csvInfo"]["rowCount"], "rows,", check["userInfo"]["remainingRequests"], "requests left")
+print(check["csvInfo"]["rowCount"], "rows,", check["userInfo"]["remainingRequests"], "credits left")
 
-result = gvr.process_csv("names.csv")  # one request per row
+result = gvr.process_csv("names.csv")  # one credit per row
 print(result["summary"]["processedRows"], result["data"][0])
 ```
 
@@ -96,7 +96,7 @@ Errors from a failed API call extend `GenderRecognitionError`. HTTP errors are `
 | Class | When |
 | --- | --- |
 | `AuthenticationError` | No key (401) or an invalid key (404 "Invalid API key") |
-| `QuotaExceededError` | Not enough requests left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
+| `QuotaExceededError` | Not enough credits left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `BadRequestError` | Other 4xx: a missing name, an unsupported file… |
 | `RateLimitError` | 429 |
 | `InternalServerError` | 5xx |

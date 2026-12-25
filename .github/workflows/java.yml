@@ -1,0 +1,35 @@
+name: Java
+
+on:
+  push:
+    branches: [main]
+    paths: ["java/**", ".github/workflows/java.yml"]
+  pull_request:
+    paths: ["java/**", ".github/workflows/java.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Java ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [11, 17, 21, 25]
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: java/pom.xml
+      # Compiles, runs the tests and builds the jar with its sources and javadoc jars.
+      - run: mvn --batch-mode --no-transfer-progress verify

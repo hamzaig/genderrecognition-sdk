@@ -194,7 +194,7 @@ export type VoiceModel = "v1" | "v2" | "v3";
 export interface GenderByVoiceOptions extends FileRequestOptions {
   /**
    * `v1` (default, 1 request), `v2` whole-clip analysis (1 request), or
-   * `v3` speaker-aware analysis for calls and interviews (2 requests).
+   * `v3` speaker-aware analysis for calls and interviews (10 credits).
    */
   model?: VoiceModel;
 }

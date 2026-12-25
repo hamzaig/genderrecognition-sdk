@@ -14,7 +14,7 @@ npm install genderrecognition
 
 ## Quick start
 
-Get a free API key (300 requests) at [genderrecognition.com/key](https://www.genderrecognition.com/key), then set it as `GENDERRECOGNITION_API_KEY`:
+Get a free API key (300 credits) at [genderrecognition.com/key](https://www.genderrecognition.com/key), then set it as `GENDERRECOGNITION_API_KEY`:
 
 ```ts
 import { GenderRecognition } from "genderrecognition";
@@ -22,29 +22,29 @@ import { GenderRecognition } from "genderrecognition";
 const gvr = new GenderRecognition(); // or new GenderRecognition({ apiKey: "..." })
 
 const result = await gvr.genderByName({ firstName: "Alex", lastName: "Morgan" });
-console.log(result.gender, result.confidence, result.remainingRequests); // e.g. Unisex 85 2999
+console.log(result.gender, result.confidence, result.remainingRequests); // e.g. Unisex 85 299
 ```
 
 Every method returns the API's JSON response unchanged, so the response examples in the [API reference](https://www.genderrecognition.com/docs) match what you get.
 
 ## Methods
 
-| Method | What it returns | Requests used |
+| Method | What it returns | Credits used |
 | --- | --- | --- |
 | [`genderByName({ firstName, lastName? })`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
 | [`ageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicityByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
 | [`languageByName({ firstName, lastName })`](https://www.genderrecognition.com/docs/name/language-by-name) | `language`, `confidence` | 1 |
-| [`genderByVoice(file, { model })`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male or unknown), `confidence` | 1; `model: "v3"` uses 2 |
-| [`genderByVoiceUrl(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender`, from a public audio URL (no `confidence`) | 1 |
-| [`voiceAge(file)`](https://www.genderrecognition.com/docs/voice/age-by-voice) | `estimated_age_years`, `probabilities` | 1 |
-| [`deepfakeVoiceDetection(file)`](https://www.genderrecognition.com/docs/voice/deep-voice-fake) | `prediction` (real or fake), `probabilities` | 1 |
-| [`speechEmotion(file)`](https://www.genderrecognition.com/docs/voice/speech-emotion-recognition) | `predicted_emotion`, `expressions` | 1 |
-| [`audioQuality(file)`](https://www.genderrecognition.com/docs/voice/audio-quality-checker) | `quality_score`, noise, volume, clipping | 1 |
-| [`speakerVerification(reference, candidate)`](https://www.genderrecognition.com/docs/voice/speaker-verification) | `same_speaker`, `similarity` | 1 |
-| [`genderByImage(file)`](https://www.genderrecognition.com/docs/image/gender-by-image) | `detections[]` with `gender`, `probability` | 1 |
-| [`ageByImage(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections[]` with `age` | 1 |
-| [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few requests | 0 |
+| [`genderByVoice(file, { model })`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender` (female, male or unknown), `confidence` | 5; `model: "v3"` uses 10 |
+| [`genderByVoiceUrl(url)`](https://www.genderrecognition.com/docs/voice/gender-by-voice) | `gender`, from a public audio URL (no `confidence`) | 5 |
+| [`voiceAge(file)`](https://www.genderrecognition.com/docs/voice/age-by-voice) | `estimated_age_years`, `probabilities` | 5 |
+| [`deepfakeVoiceDetection(file)`](https://www.genderrecognition.com/docs/voice/deep-voice-fake) | `prediction` (real or fake), `probabilities` | 5 |
+| [`speechEmotion(file)`](https://www.genderrecognition.com/docs/voice/speech-emotion-recognition) | `predicted_emotion`, `expressions` | 5 |
+| [`audioQuality(file)`](https://www.genderrecognition.com/docs/voice/audio-quality-checker) | `quality_score`, noise, volume, clipping | 5 |
+| [`speakerVerification(reference, candidate)`](https://www.genderrecognition.com/docs/voice/speaker-verification) | `same_speaker`, `similarity` | 5 |
+| [`genderByImage(file)`](https://www.genderrecognition.com/docs/image/gender-by-image) | `detections[]` with `gender`, `probability` | 5 |
+| [`ageByImage(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections[]` with `age` | 5 |
+| [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few credits | 0 |
 | [`processCsv(file, { responseFormat })`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as JSON or CSV text | 1 per row |
 
 ## Voice and image files
@@ -63,7 +63,7 @@ The API checks each file's extension and type. The SDK takes them from the file 
 import { readFile } from "node:fs/promises";
 
 const age = await gvr.voiceAge("interview.mp3");
-const voice = await gvr.genderByVoice(await readFile("call.wav"), { model: "v3" }); // speaker-aware, 2 requests
+const voice = await gvr.genderByVoice(await readFile("call.wav"), { model: "v3" }); // speaker-aware, 10 credits
 const fake = await gvr.deepfakeVoiceDetection(recordingBlob, { filename: "upload.webm" });
 const same = await gvr.speakerVerification("enrolled.wav", "caller.wav");
 const faces = await gvr.genderByImage("team-photo.jpg");
@@ -79,13 +79,13 @@ const fromUrl = await gvr.ageByImage(await (await fetch(imageUrl)).blob());
 
 ## CSV files of names
 
-The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no requests, and throws `QuotaExceededError` when the key has fewer requests left than the file has rows.
+The CSV needs `firstName`/`first_name` and `lastName`/`last_name` columns. Validate it first: validation uses no credits, and throws `QuotaExceededError` when the key has fewer requests left than the file has rows.
 
 ```ts
 const check = await gvr.validateCsv("names.csv");
-console.log(check.csvInfo.rowCount, "rows,", check.userInfo.remainingRequests, "requests left");
+console.log(check.csvInfo.rowCount, "rows,", check.userInfo.remainingRequests, "credits left");
 
-const result = await gvr.processCsv("names.csv"); // one request per row
+const result = await gvr.processCsv("names.csv"); // one credit per row
 console.log(result.summary.processedRows, result.data[0]);
 ```
 
@@ -100,7 +100,7 @@ Errors from a failed API call extend `GenderRecognitionError`. HTTP errors are `
 | Class | When |
 | --- | --- |
 | `AuthenticationError` | No key (401) or an invalid key (404 "Invalid API key") |
-| `QuotaExceededError` | Not enough requests left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
+| `QuotaExceededError` | Not enough credits left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `BadRequestError` | Other 4xx: a missing name, an unsupported file… |
 | `RateLimitError` | 429 |
 | `InternalServerError` | 5xx |

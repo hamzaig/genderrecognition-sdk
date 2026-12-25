@@ -1,0 +1,54 @@
+{
+    "name": "genderrecognition/genderrecognition",
+    "description": "Official PHP client for the GenderRecognition.com API: gender, age, ethnicity and language estimates from names, voice recordings and photos.",
+    "type": "library",
+    "keywords": [
+        "genderrecognition",
+        "gender",
+        "age",
+        "name",
+        "voice",
+        "image",
+        "deepfake",
+        "speaker-verification",
+        "api",
+        "sdk"
+    ],
+    "homepage": "https://www.genderrecognition.com/docs",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "MoonSys LTD",
+            "homepage": "https://www.genderrecognition.com"
+        }
+    ],
+    "support": {
+        "docs": "https://www.genderrecognition.com/docs",
+        "issues": "https://github.com/hamzaig/genderrecognition-sdk/issues",
+        "source": "https://github.com/hamzaig/genderrecognition-sdk"
+    },
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "GenderRecognition\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "GenderRecognition\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

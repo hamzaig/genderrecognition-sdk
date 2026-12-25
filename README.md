@@ -10,8 +10,18 @@ Official client libraries for the [GenderRecognition.com API](https://www.gender
 | --- | --- | --- |
 | JavaScript and TypeScript | `npm install genderrecognition` | [js/README.md](js/README.md) |
 | Python | `pip install genderrecognition` | [python/README.md](python/README.md) |
+| Go | `go get github.com/hamzaig/genderrecognition-sdk/go` | [go/README.md](go/README.md) |
+| PHP | `composer require genderrecognition/genderrecognition` | [php/README.md](php/README.md) |
+| Ruby | `gem install genderrecognition` | [ruby/README.md](ruby/README.md) |
+| Java and Kotlin | Maven `com.genderrecognition:genderrecognition` | [java/README.md](java/README.md) |
+| .NET (C#) | `dotnet add package GenderRecognition` | [dotnet/README.md](dotnet/README.md) |
+| Rust | `cargo add genderrecognition` | [rust/README.md](rust/README.md) |
+| Swift | Swift Package Manager, this repository's URL | [swift/README.md](swift/README.md) |
+| Dart and Flutter | `dart pub add genderrecognition` | [dart/README.md](dart/README.md) |
 
-Both packages have no dependencies, cover the same API methods and return the API's JSON unchanged. Get a free API key (300 requests) at [genderrecognition.com/key](https://www.genderrecognition.com/key).
+The JavaScript and Python packages are published. The other eight are in this repository at version 1.0.0 and are not on their registries yet; until then, use them from source.
+
+All SDKs cover the same API methods, with the same errors, timeouts and retries. Get a free API key (300 credits) at [genderrecognition.com/key](https://www.genderrecognition.com/key).
 
 ## A quick look
 
@@ -69,3 +79,5 @@ Results are model estimates, not facts about a person. A name, a voice or a phot
 ## Licence
 
 MIT. © 2026 MoonSys LTD.
+
+The other SDKs: each folder's README and its workflow in `.github/workflows/` show how to run its tests.

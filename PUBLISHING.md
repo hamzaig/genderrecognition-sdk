@@ -98,3 +98,24 @@ The `Publish MCP listing` workflow checks the tag against `server.json`, checks 
 answers, verifies the `mcp-publisher` download with Sigstore and publishes with GitHub's OIDC token.
 No secret is stored. The registry is in preview, so its rules may change.
 
+## SDKs not published yet
+
+Go, PHP, Ruby, Java, .NET, Rust, Swift and Dart are at 1.0.0 in this repository. None has a publish workflow yet. First release of each:
+
+| SDK | Registry | Account or setup needed | First release |
+| --- | --- | --- | --- |
+| Go | none (proxy.golang.org reads GitHub) | none | push tag `go/v1.0.0` |
+| Swift | none (Swift Package Manager reads GitHub) | none; let the macOS job of `swift.yml` pass first | push a plain tag `1.0.0` |
+| Rust | crates.io | sign in with GitHub, create a token | `cd rust && cargo publish --dry-run && cargo publish` |
+| Ruby | rubygems.org | account with MFA | `cd ruby && gem build genderrecognition.gemspec && gem push genderrecognition-1.0.0.gem` |
+| .NET | nuget.org | account, API key or Trusted Publishing | `dotnet pack src/GenderRecognition -c Release -o out`, then `dotnet nuget push` |
+| Dart | pub.dev | Google account; optional verified publisher for the domain | `cd dart && dart pub publish` (first release is manual) |
+| PHP | packagist.org | sign in with GitHub | Packagist reads `composer.json` from a repository root only: split `php/` into its own read-only repository (`git subtree split --prefix=php`), tag `v1.0.0` there, submit that repository |
+| Java | Maven Central | Sonatype Central Portal account, DNS TXT record to verify `com.genderrecognition`, a GPG key | add the signing and Central plugins in a `release` profile, then `mvn -Prelease deploy` |
+
+Notes:
+
+- A plain `1.0.0` tag (Swift) versions the whole repository for Swift users; later Swift releases need their own plain tags.
+- crates.io and Maven Central versions cannot be deleted. Check the README and version before the first publish.
+- After a first release, add a tag-triggered publish workflow with trusted publishing where the registry offers it (crates.io, rubygems.org, nuget.org, pub.dev), as done for npm and PyPI.
+

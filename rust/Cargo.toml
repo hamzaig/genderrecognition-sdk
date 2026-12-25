@@ -1,0 +1,24 @@
+[package]
+name = "genderrecognition"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Official Rust client for the GenderRecognition.com API: gender, age, ethnicity and language estimates from names, voice recordings and photos."
+authors = ["MoonSys LTD"]
+license = "MIT"
+readme = "README.md"
+homepage = "https://www.genderrecognition.com/docs"
+repository = "https://github.com/hamzaig/genderrecognition-sdk"
+documentation = "https://docs.rs/genderrecognition"
+keywords = ["gender", "voice", "age", "api", "sdk"]
+categories = ["api-bindings", "web-programming::http-client"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE", "Cargo.toml"]
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["multipart", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", default-features = false, features = ["fs", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "net", "io-util", "time", "sync"] }

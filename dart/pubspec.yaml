@@ -1,0 +1,23 @@
+name: genderrecognition
+description: >-
+  Official Dart client for the GenderRecognition.com API: gender, age,
+  ethnicity and language estimates from names, voice recordings and photos.
+version: 1.0.0
+homepage: https://www.genderrecognition.com/docs
+repository: https://github.com/hamzaig/genderrecognition-sdk
+issue_tracker: https://github.com/hamzaig/genderrecognition-sdk/issues
+topics:
+  - api
+  - http
+  - audio
+  - names
+
+environment:
+  sdk: ^3.4.0
+
+dependencies:
+  http: ^1.5.0
+
+dev_dependencies:
+  lints: ^4.0.0
+  test: ^1.25.0

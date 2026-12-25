@@ -118,7 +118,7 @@ export class GenderRecognition {
   /**
    * Voice gender (female or male; v2 and v3 answer unknown when there is no
    * clear speech) from a recording. `model`: `v1` (default), `v2` whole-clip
-   * analysis, or `v3` speaker-aware analysis for calls (uses 2 requests).
+   * analysis, or `v3` speaker-aware analysis for calls (uses 10 credits).
    */
   async genderByVoice(file: FileInput, options: GenderByVoiceOptions = {}): Promise<GenderByVoiceResult> {
     const model = options.model ?? "v1";
@@ -186,7 +186,7 @@ export class GenderRecognition {
 
   /**
    * Checks a CSV of names (columns firstName/first_name and lastName/last_name)
-   * and returns its row count and headers. Uses no requests. Throws
+   * and returns its row count and headers. Uses no credits. Throws
    * `QuotaExceededError` when the key has fewer requests left than rows.
    */
   async validateCsv(file: FileInput, options: FileRequestOptions = {}): Promise<CsvValidationResult> {

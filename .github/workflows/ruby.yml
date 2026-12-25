@@ -1,0 +1,34 @@
+name: Ruby
+
+on:
+  push:
+    branches: [main]
+    paths: ["ruby/**", ".github/workflows/ruby.yml"]
+  pull_request:
+    paths: ["ruby/**", ".github/workflows/ruby.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "3.4", "4.0"]
+    defaults:
+      run:
+        working-directory: ruby
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      # The gem has no dependencies; minitest and rake ship with Ruby.
+      - run: rake test
+      - name: Check the package contents
+        run: gem build genderrecognition.gemspec --strict

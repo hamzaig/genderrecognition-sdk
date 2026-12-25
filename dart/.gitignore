@@ -1,0 +1,8 @@
+.dart_tool/
+.packages
+build/
+doc/api/
+coverage/
+# A library does not pin its dependencies.
+pubspec.lock
+.DS_Store

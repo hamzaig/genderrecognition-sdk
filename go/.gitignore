@@ -1,0 +1,6 @@
+*.test
+*.out
+coverage.*
+/bin/
+/vendor/
+.DS_Store

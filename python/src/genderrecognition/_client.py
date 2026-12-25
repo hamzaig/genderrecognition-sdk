@@ -31,7 +31,7 @@ DEFAULT_BASE_URL = "https://api.genderrecognition.com"
 API_KEY_ENV = "GENDERRECOGNITION_API_KEY"
 
 #: ``"v1"`` (default, 1 request), ``"v2"`` whole-clip analysis (1 request), or
-#: ``"v3"`` speaker-aware analysis for calls and interviews (2 requests).
+#: ``"v3"`` speaker-aware analysis for calls and interviews (10 credits).
 VoiceModel = Literal["v1", "v2", "v3"]
 _VOICE_MODELS = ("v1", "v2", "v3")
 
@@ -117,7 +117,7 @@ class GenderRecognition:
         """Voice gender (female or male; v2 and v3 answer unknown when there is no clear speech) from a recording.
 
         :param model: ``"v1"`` (default), ``"v2"`` whole-clip analysis, or ``"v3"`` speaker-aware
-            analysis for calls (uses 2 requests).
+            analysis for calls (uses 10 credits).
         """
         if model not in _VOICE_MODELS:
             raise ValueError(f"model must be one of {', '.join(_VOICE_MODELS)}.")
@@ -170,7 +170,7 @@ class GenderRecognition:
 
     def validate_csv(self, file: FileInput, *, filename: Optional[str] = None, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> CsvValidationResult:
         """Check a CSV of names (columns firstName/first_name and lastName/last_name) and return its
-        row count and headers. Uses no requests. Raises ``QuotaExceededError`` when the key has
+        row count and headers. Uses no credits. Raises ``QuotaExceededError`` when the key has
         fewer requests left than rows."""
         return cast(CsvValidationResult, self._upload("/v1/voice-gender-recognition/api/csv/validate", [("file", file, "csv", filename)], timeout, max_retries))
 
@@ -317,7 +317,7 @@ class AsyncGenderRecognition:
         timeout: Optional[float] = None,
         max_retries: Optional[int] = None,
     ) -> GenderByVoiceResult:
-        """Voice category from a recording. ``model="v3"`` uses 2 requests."""
+        """Voice category from a recording. ``model="v3"`` uses 10 credits."""
         return await asyncio.to_thread(self._client.gender_by_voice, file, model=model, filename=filename, timeout=timeout, max_retries=max_retries)
 
     async def gender_by_voice_url(self, url: str, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> GenderByVoiceResult:
@@ -353,7 +353,7 @@ class AsyncGenderRecognition:
         return await asyncio.to_thread(self._client.age_by_image, file, filename=filename, timeout=timeout, max_retries=max_retries)
 
     async def validate_csv(self, file: FileInput, *, filename: Optional[str] = None, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> CsvValidationResult:
-        """Check a CSV of names. Uses no requests."""
+        """Check a CSV of names. Uses no credits."""
         return await asyncio.to_thread(self._client.validate_csv, file, filename=filename, timeout=timeout, max_retries=max_retries)
 
     @overload

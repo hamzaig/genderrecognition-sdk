@@ -7,3 +7,5 @@ __pycache__/
 build/
 /python/dist/
 .DS_Store
+.build/
+.swiftpm/

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>GenderRecognition</RootNamespace>
+    <AssemblyName>GenderRecognition</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>GenderRecognition</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>MoonSys LTD</Authors>
+    <Company>MoonSys LTD</Company>
+    <Copyright>© 2026 MoonSys LTD</Copyright>
+    <Title>GenderRecognition</Title>
+    <Description>Official .NET client for the GenderRecognition.com API: gender, age, ethnicity and language estimates from names, voice analysis (gender, age, emotion, deepfake detection, audio quality, speaker verification), gender and age estimates from photos, and CSV processing for lists of names.</Description>
+    <PackageTags>genderrecognition;gender;age;name;voice;audio;image;deepfake;speaker-verification;api;sdk</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://www.genderrecognition.com/docs</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/hamzaig/genderrecognition-sdk</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>https://github.com/hamzaig/genderrecognition-sdk/blob/main/dotnet/CHANGELOG.md</PackageReleaseNotes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+    <InternalsVisibleTo Include="GenderRecognition.Tests" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+</Project>

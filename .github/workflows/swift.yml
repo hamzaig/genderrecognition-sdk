@@ -1,0 +1,27 @@
+name: Swift
+
+on:
+  push:
+    branches: [main]
+    paths: ["swift/**", "Package.swift", ".github/workflows/swift.yml"]
+  pull_request:
+    paths: ["swift/**", "Package.swift", ".github/workflows/swift.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: swift build
+      - run: swift test
