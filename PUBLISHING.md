@@ -144,3 +144,10 @@ pub.dev accepts uploads from this repository's GitHub Actions for tags `dart-v{{
 1. Bump `version` in `dart/pubspec.yaml` and `dart/lib/src/version.dart` (a test checks they match) and add a `dart/CHANGELOG.md` entry; merge to `main`.
 2. Tag that commit `dart-vX.Y.Z` and push the tag. pub.dev rejects the upload if the tag does not match the version in `pubspec.yaml`.
 
+### Releasing Ruby
+
+rubygems.org trusts the workflow `publish-ruby.yml` of this repository (trusted publishing), so no API key is stored.
+
+1. Bump `GenderRecognition::VERSION` in `ruby/lib/genderrecognition/version.rb` and add a `ruby/CHANGELOG.md` entry; merge to `main`.
+2. Tag that commit `ruby-vX.Y.Z` and push the tag. The workflow checks the tag against the version, runs the tests, builds the gem and pushes it.
+

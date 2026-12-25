@@ -29,4 +29,7 @@ jobs:
       - run: rake test
       - run: gem build genderrecognition.gemspec --strict
       - uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          # The rubygems.org account that owns the gem; needed for the first push of a new gem.
+          owner: "259635"
       - run: gem push "genderrecognition-${GITHUB_REF_NAME#ruby-v}.gem"
