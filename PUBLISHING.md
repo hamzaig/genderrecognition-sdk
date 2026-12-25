@@ -100,7 +100,7 @@ No secret is stored. The registry is in preview, so its rules may change.
 
 ## SDKs not published yet
 
-Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Rust 1.0.0 is on crates.io since 2026-12-25; later versions go out by tag (see below). Ruby, Java, .NET and Dart are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
+Go and Swift 1.0.0 were released on 2026-12-25 (tags `go/v1.0.0` and `1.0.0`); their rows show how to release the next version. PHP 1.0.0 is on Packagist since 2026-12-25, from the mirror repository `hamzaig/genderrecognition-php` (see below). Rust 1.0.0 is on crates.io since 2026-12-25; later versions go out by tag (see below). Dart 1.0.0 is on pub.dev since 2026-12-25; later versions go out by tag (see below). Ruby, Java and .NET are at 1.0.0 in this repository and not published. None has a publish workflow yet. First release of each:
 
 | SDK | Registry | Account or setup needed | First release |
 | --- | --- | --- | --- |
@@ -136,4 +136,11 @@ crates.io trusts the workflow `publish-rust.yml` of this repository (crate setti
 
 1. Bump `version` in `rust/Cargo.toml` and add a `rust/CHANGELOG.md` entry; merge to `main`.
 2. Tag that commit `rust-vX.Y.Z` and push the tag. The workflow checks the tag against `Cargo.toml`, runs the tests and publishes.
+
+### Releasing Dart
+
+pub.dev accepts uploads from this repository's GitHub Actions for tags `dart-v{{version}}` (package Admin tab, Automated publishing), so no token is stored.
+
+1. Bump `version` in `dart/pubspec.yaml` and `dart/lib/src/version.dart` (a test checks they match) and add a `dart/CHANGELOG.md` entry; merge to `main`.
+2. Tag that commit `dart-vX.Y.Z` and push the tag. pub.dev rejects the upload if the tag does not match the version in `pubspec.yaml`.
 
