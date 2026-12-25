@@ -167,3 +167,11 @@ Maven Central has no tag-triggered workflow here: the bundle is built and signed
 3. At central.sonatype.com open Publish, Publish Component, upload the zip, wait for "Validated", then press Publish. A published version cannot be changed or deleted.
 4. The files reach repo1.maven.org within about ten minutes. Recent Maven versions also check Central's list of known path prefixes, which is refreshed about daily; until a brand-new namespace is on it they refuse the download ("NOT allowed from central"). This only affects the first release of a namespace.
 
+## n8n community node (`n8n/`)
+
+The npm package `n8n-nodes-genderrecognition`. n8n only verifies a version that GitHub Actions published with a provenance statement, so releases go through `publish-n8n.yml`.
+
+1. First version, by hand (npm needs the package to exist before a trusted publisher can be added): `cd n8n && npm ci --ignore-scripts && npm publish --access public`.
+2. On npmjs.com, open the package, then **Settings → Trusted Publisher → GitHub Actions**: this repository, workflow `publish-n8n.yml`, environment `npm`.
+3. Every later version: raise `version` in `n8n/package.json` (and `npm install --package-lock-only`), commit, then tag `n8n-vX.Y.Z` and push the tag.
+4. To ask n8n to verify the node (so n8n Cloud users can install it), submit a workflow-published version at https://creators.n8n.io/nodes.

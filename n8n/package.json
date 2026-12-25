@@ -1,0 +1,54 @@
+{
+  "name": "n8n-nodes-genderrecognition",
+  "version": "0.1.0",
+  "description": "n8n community node for the GenderRecognition.com API: gender, age, ethnicity and language from a name, and gender, age, emotion, deepfake and speaker checks from audio and images",
+  "license": "MIT",
+  "homepage": "https://www.genderrecognition.com/docs/no-code",
+  "keywords": [
+    "n8n-community-node-package",
+    "genderrecognition",
+    "gender",
+    "voice",
+    "deepfake"
+  ],
+  "author": {
+    "name": "GenderRecognition.com",
+    "email": "support@genderrecognition.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hamzaig/genderrecognition-sdk.git",
+    "directory": "n8n"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/GenderRecognitionApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/GenderRecognition/GenderRecognition.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "eslint": "9.39.4",
+    "prettier": "3.8.3",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

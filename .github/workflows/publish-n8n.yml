@@ -1,0 +1,34 @@
+name: Publish n8n node
+
+# Runs when a tag such as n8n-v0.1.1 is pushed. See PUBLISHING.md.
+on:
+  push:
+    tags: ["n8n-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing: no token is stored
+    defaults:
+      run:
+        working-directory: n8n
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check the tag matches package.json
+        run: test "n8n-v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+      - run: npm publish --access public --provenance --ignore-scripts
