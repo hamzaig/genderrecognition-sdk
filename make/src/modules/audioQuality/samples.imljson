@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "quality_score": 27,
+  "quality_label": "poor",
+  "mos_score": 2.0723,
+  "speech": {
+    "detected": true,
+    "duration": 8.9,
+    "ratio": 91
+  },
+  "noise": {
+    "level": "low",
+    "snr_db": 60
+  },
+  "volume": {
+    "too_quiet": false,
+    "rms_dbfs": -20.73
+  },
+  "clipping": {
+    "detected": false,
+    "ratio": 0
+  },
+  "audio": {
+    "duration": 9.76,
+    "sample_rate": 22050,
+    "channels": 1
+  },
+  "remainingRequests": 295
+}

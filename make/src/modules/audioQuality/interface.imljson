@@ -1,0 +1,122 @@
+[
+  {
+    "name": "success",
+    "type": "boolean",
+    "label": "Success"
+  },
+  {
+    "name": "quality_score",
+    "type": "number",
+    "label": "Quality Score"
+  },
+  {
+    "name": "quality_label",
+    "type": "text",
+    "label": "Quality Label"
+  },
+  {
+    "name": "mos_score",
+    "type": "number",
+    "label": "Mos Score"
+  },
+  {
+    "name": "speech",
+    "type": "collection",
+    "label": "Speech",
+    "spec": [
+      {
+        "name": "detected",
+        "type": "boolean",
+        "label": "Detected"
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "label": "Duration"
+      },
+      {
+        "name": "ratio",
+        "type": "number",
+        "label": "Ratio"
+      }
+    ]
+  },
+  {
+    "name": "noise",
+    "type": "collection",
+    "label": "Noise",
+    "spec": [
+      {
+        "name": "level",
+        "type": "text",
+        "label": "Level"
+      },
+      {
+        "name": "snr_db",
+        "type": "number",
+        "label": "Snr Db"
+      }
+    ]
+  },
+  {
+    "name": "volume",
+    "type": "collection",
+    "label": "Volume",
+    "spec": [
+      {
+        "name": "too_quiet",
+        "type": "boolean",
+        "label": "Too Quiet"
+      },
+      {
+        "name": "rms_dbfs",
+        "type": "number",
+        "label": "Rms Dbfs"
+      }
+    ]
+  },
+  {
+    "name": "clipping",
+    "type": "collection",
+    "label": "Clipping",
+    "spec": [
+      {
+        "name": "detected",
+        "type": "boolean",
+        "label": "Detected"
+      },
+      {
+        "name": "ratio",
+        "type": "number",
+        "label": "Ratio"
+      }
+    ]
+  },
+  {
+    "name": "audio",
+    "type": "collection",
+    "label": "Audio",
+    "spec": [
+      {
+        "name": "duration",
+        "type": "number",
+        "label": "Duration"
+      },
+      {
+        "name": "sample_rate",
+        "type": "number",
+        "label": "Sample Rate"
+      },
+      {
+        "name": "channels",
+        "type": "number",
+        "label": "Channels"
+      }
+    ]
+  },
+  {
+    "name": "remainingRequests",
+    "type": "number",
+    "label": "Credits Left"
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "success",
+    "type": "boolean",
+    "label": "Success"
+  },
+  {
+    "name": "estimated_age_years",
+    "type": "number",
+    "label": "Estimated Age Years"
+  },
+  {
+    "name": "confidence",
+    "type": "number",
+    "label": "Confidence"
+  },
+  {
+    "name": "probabilities",
+    "type": "collection",
+    "label": "Probabilities",
+    "spec": [
+      {
+        "name": "male",
+        "type": "number",
+        "label": "Male"
+      },
+      {
+        "name": "female",
+        "type": "number",
+        "label": "Female"
+      },
+      {
+        "name": "child",
+        "type": "number",
+        "label": "Child"
+      }
+    ]
+  },
+  {
+    "name": "remainingRequests",
+    "type": "number",
+    "label": "Credits Left"
+  }
+]

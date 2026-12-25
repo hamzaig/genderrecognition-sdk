@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "estimated_age_years": 32,
+  "confidence": 86,
+  "probabilities": {
+    "male": 86,
+    "female": 9,
+    "child": 5
+  },
+  "remainingRequests": 295
+}

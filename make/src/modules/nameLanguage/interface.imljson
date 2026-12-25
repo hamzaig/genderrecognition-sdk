@@ -1,0 +1,27 @@
+[
+  {
+    "name": "success",
+    "type": "boolean",
+    "label": "Success"
+  },
+  {
+    "name": "name",
+    "type": "text",
+    "label": "Name"
+  },
+  {
+    "name": "language",
+    "type": "text",
+    "label": "Language"
+  },
+  {
+    "name": "confidence",
+    "type": "number",
+    "label": "Confidence"
+  },
+  {
+    "name": "remainingRequests",
+    "type": "number",
+    "label": "Credits Left"
+  }
+]

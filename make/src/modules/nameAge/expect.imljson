@@ -1,0 +1,15 @@
+[
+  {
+    "name": "firstName",
+    "type": "text",
+    "label": "First Name",
+    "required": true,
+    "help": "The first name to check, for example `Alex`."
+  },
+  {
+    "name": "lastName",
+    "type": "text",
+    "label": "Last Name",
+    "help": "Optional. A last name can make the result more accurate."
+  }
+]

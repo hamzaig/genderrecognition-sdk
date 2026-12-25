@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "same_speaker": true,
+  "similarity": 87,
+  "threshold": 70,
+  "reference_audio": {
+    "duration": 4.8,
+    "sample_rate": 16000
+  },
+  "candidate_audio": {
+    "duration": 5.1,
+    "sample_rate": 16000
+  },
+  "remainingRequests": 295
+}

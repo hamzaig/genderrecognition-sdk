@@ -1,0 +1,11 @@
+{
+  "url": "/v1/voice-gender-recognition/api/ethnicity",
+  "method": "POST",
+  "body": {
+    "firstName": "{{parameters.firstName}}",
+    "lastName": "{{parameters.lastName}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

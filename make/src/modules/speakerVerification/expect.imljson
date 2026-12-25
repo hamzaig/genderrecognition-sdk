@@ -1,0 +1,32 @@
+[
+  {
+    "name": "referenceName",
+    "type": "text",
+    "label": "Reference Audio: File Name",
+    "required": true,
+    "semantic": "file:name",
+    "help": "For example `recording.wav`."
+  },
+  {
+    "name": "referenceData",
+    "type": "buffer",
+    "label": "Reference Audio: Data",
+    "required": true,
+    "semantic": "file:data",
+    "help": "The audio file (WAV, MP3, M4A, OGG, FLAC, AAC or WEBM)."
+  },
+  {
+    "name": "candidateName",
+    "type": "text",
+    "label": "Audio to Compare: File Name",
+    "required": true,
+    "help": "For example `recording.wav`."
+  },
+  {
+    "name": "candidateData",
+    "type": "buffer",
+    "label": "Audio to Compare: Data",
+    "required": true,
+    "help": "The audio file (WAV, MP3, M4A, OGG, FLAC, AAC or WEBM)."
+  }
+]

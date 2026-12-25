@@ -1,0 +1,22 @@
+{
+  "url": "/v1/speaker-verification/api",
+  "method": "POST",
+  "type": "multipart/form-data",
+  "body": {
+    "reference": {
+      "value": "{{parameters.referenceData}}",
+      "options": {
+        "filename": "{{parameters.referenceName}}"
+      }
+    },
+    "candidate": {
+      "value": "{{parameters.candidateData}}",
+      "options": {
+        "filename": "{{parameters.candidateName}}"
+      }
+    }
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

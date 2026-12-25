@@ -1,0 +1,67 @@
+[
+  {
+    "name": "nameGender",
+    "label": "Get Gender by Name",
+    "description": "Predicts the likely gender of a first name. Uses 1 credit."
+  },
+  {
+    "name": "nameAge",
+    "label": "Get Age by Name",
+    "description": "Estimates the likely age of a person with a given name. Uses 1 credit."
+  },
+  {
+    "name": "nameEthnicity",
+    "label": "Get Ethnicity by Name",
+    "description": "Estimates the likely ethnicity for a name. Uses 1 credit."
+  },
+  {
+    "name": "nameLanguage",
+    "label": "Get Language by Name",
+    "description": "Estimates the language a name comes from. Uses 1 credit."
+  },
+  {
+    "name": "voiceGender",
+    "label": "Get Gender by Voice",
+    "description": "Detects the gender of the speaker in an audio recording. Uses 5 credits (10 with the speaker-aware model)."
+  },
+  {
+    "name": "voiceAge",
+    "label": "Get Age by Voice",
+    "description": "Estimates the age of the speaker in an audio recording. Uses 5 credits."
+  },
+  {
+    "name": "voiceDeepfake",
+    "label": "Detect Deepfake Voice",
+    "description": "Checks whether a voice recording is real or AI-generated. Uses 5 credits."
+  },
+  {
+    "name": "voiceEmotion",
+    "label": "Get Emotion by Voice",
+    "description": "Detects the emotion in a speech recording. Uses 5 credits."
+  },
+  {
+    "name": "audioQuality",
+    "label": "Check Audio Quality",
+    "description": "Scores a recording and reports noise, volume and clipping. Uses 5 credits."
+  },
+  {
+    "name": "speakerVerification",
+    "label": "Verify Speaker",
+    "description": "Compares two recordings and says whether they are the same speaker. Uses 5 credits."
+  },
+  {
+    "name": "imageGender",
+    "label": "Get Gender by Image",
+    "description": "Detects the gender of each person in a photo. Uses 5 credits."
+  },
+  {
+    "name": "imageAge",
+    "label": "Get Age by Image",
+    "description": "Estimates the age of each face in a photo. Uses 5 credits."
+  },
+  {
+    "name": "voiceGenderFromUrl",
+    "label": "Get Gender by Voice From a URL",
+    "description": "Detects the gender of the speaker in a recording at a public link. Uses 5 credits."
+  }
+]

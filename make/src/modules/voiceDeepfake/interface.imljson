@@ -1,0 +1,39 @@
+[
+  {
+    "name": "success",
+    "type": "boolean",
+    "label": "Success"
+  },
+  {
+    "name": "prediction",
+    "type": "text",
+    "label": "Prediction"
+  },
+  {
+    "name": "confidence",
+    "type": "number",
+    "label": "Confidence"
+  },
+  {
+    "name": "probabilities",
+    "type": "collection",
+    "label": "Probabilities",
+    "spec": [
+      {
+        "name": "real",
+        "type": "number",
+        "label": "Real"
+      },
+      {
+        "name": "fake",
+        "type": "number",
+        "label": "Fake"
+      }
+    ]
+  },
+  {
+    "name": "remainingRequests",
+    "type": "number",
+    "label": "Credits Left"
+  }
+]

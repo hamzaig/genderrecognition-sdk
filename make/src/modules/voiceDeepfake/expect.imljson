@@ -1,0 +1,18 @@
+[
+  {
+    "name": "fileName",
+    "type": "text",
+    "label": "Audio: File Name",
+    "required": true,
+    "semantic": "file:name",
+    "help": "For example `recording.wav`."
+  },
+  {
+    "name": "fileData",
+    "type": "buffer",
+    "label": "Audio: Data",
+    "required": true,
+    "semantic": "file:data",
+    "help": "The audio file (WAV, MP3, M4A, OGG, FLAC, AAC or WEBM)."
+  }
+]

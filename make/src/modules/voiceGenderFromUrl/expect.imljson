@@ -1,0 +1,9 @@
+[
+  {
+    "name": "url",
+    "type": "url",
+    "label": "Audio URL",
+    "required": true,
+    "help": "A public link to the recording."
+  }
+]

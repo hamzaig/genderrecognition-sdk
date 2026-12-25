@@ -1,0 +1,16 @@
+{
+  "url": "/v1/deep-voice-fake/api",
+  "method": "POST",
+  "type": "multipart/form-data",
+  "body": {
+    "file": {
+      "value": "{{parameters.fileData}}",
+      "options": {
+        "filename": "{{parameters.fileName}}"
+      }
+    }
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}

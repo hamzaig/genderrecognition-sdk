@@ -1,0 +1,61 @@
+[
+  {
+    "name": "success",
+    "type": "boolean",
+    "label": "Success"
+  },
+  {
+    "name": "same_speaker",
+    "type": "boolean",
+    "label": "Same Speaker"
+  },
+  {
+    "name": "similarity",
+    "type": "number",
+    "label": "Similarity"
+  },
+  {
+    "name": "threshold",
+    "type": "number",
+    "label": "Threshold"
+  },
+  {
+    "name": "reference_audio",
+    "type": "collection",
+    "label": "Reference Audio",
+    "spec": [
+      {
+        "name": "duration",
+        "type": "number",
+        "label": "Duration"
+      },
+      {
+        "name": "sample_rate",
+        "type": "number",
+        "label": "Sample Rate"
+      }
+    ]
+  },
+  {
+    "name": "candidate_audio",
+    "type": "collection",
+    "label": "Candidate Audio",
+    "spec": [
+      {
+        "name": "duration",
+        "type": "number",
+        "label": "Duration"
+      },
+      {
+        "name": "sample_rate",
+        "type": "number",
+        "label": "Sample Rate"
+      }
+    ]
+  },
+  {
+    "name": "remainingRequests",
+    "type": "number",
+    "label": "Credits Left"
+  }
+]

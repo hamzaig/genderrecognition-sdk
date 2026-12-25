@@ -1,0 +1,37 @@
+[
+  {
+    "name": "success",
+    "type": "boolean",
+    "label": "Success"
+  },
+  {
+    "name": "detections",
+    "type": "array",
+    "label": "Detections",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "category",
+          "type": "text",
+          "label": "Category"
+        },
+        {
+          "name": "gender",
+          "type": "text",
+          "label": "Gender"
+        },
+        {
+          "name": "probability",
+          "type": "number",
+          "label": "Probability"
+        }
+      ]
+    }
+  },
+  {
+    "name": "remainingRequests",
+    "type": "number",
+    "label": "Credits Left"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "url": "https://api.genderrecognition.com/v1/account",
+  "method": "GET",
+  "headers": {
+    "apiKey": "{{parameters.apiKey}}"
+  },
+  "response": {
+    "error": {
+      "401": {
+        "type": "ConnectionError",
+        "message": "[401] The API key is missing or not valid. Create or copy a key at https://www.genderrecognition.com/key"
+      },
+      "402": {
+        "type": "RuntimeError",
+        "message": "[402] The account does not have enough credits for this call. Add credits at https://www.genderrecognition.com/pricing"
+      },
+      "message": "[{{statusCode}}] {{ifempty(body.error.message, body.error)}}"
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.apiKey"
+    ]
+  }
+}

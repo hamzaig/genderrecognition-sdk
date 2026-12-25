@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "prediction": "real",
+  "confidence": 94,
+  "probabilities": {
+    "real": 94,
+    "fake": 6
+  },
+  "remainingRequests": 295
+}

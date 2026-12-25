@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "predicted_emotion": "happy",
+  "confidence": 87,
+  "expressions": {
+    "angry": 2,
+    "disgusted": 1,
+    "fearful": 1,
+    "happy": 87,
+    "neutral": 6,
+    "other": 0,
+    "sad": 2,
+    "surprised": 1
+  },
+  "remainingRequests": 295
+}

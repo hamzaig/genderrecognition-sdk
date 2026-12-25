@@ -1,0 +1,10 @@
+[
+  {
+    "name": "apiKey",
+    "type": "password",
+    "label": "API Key",
+    "required": true,
+    "editable": true,
+    "help": "Your GenderRecognition.com API key. Create a free key at https://www.genderrecognition.com/key"
+  }
+]

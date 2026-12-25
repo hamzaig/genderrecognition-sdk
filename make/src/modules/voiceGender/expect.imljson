@@ -1,0 +1,40 @@
+[
+  {
+    "name": "fileName",
+    "type": "text",
+    "label": "Audio: File Name",
+    "required": true,
+    "semantic": "file:name",
+    "help": "For example `recording.wav`."
+  },
+  {
+    "name": "fileData",
+    "type": "buffer",
+    "label": "Audio: Data",
+    "required": true,
+    "semantic": "file:data",
+    "help": "The audio file (WAV, MP3, M4A, OGG, FLAC, AAC or WEBM)."
+  },
+  {
+    "name": "model",
+    "type": "select",
+    "label": "Model",
+    "required": true,
+    "default": "/v1/voice-gender-recognition/api",
+    "options": [
+      {
+        "label": "Standard",
+        "value": "/v1/voice-gender-recognition/api"
+      },
+      {
+        "label": "V2: whole clip",
+        "value": "/v1/voice-gender-recognition/api/v2"
+      },
+      {
+        "label": "V3: speaker aware, for calls and interviews (10 credits)",
+        "value": "/v1/voice-gender-recognition/api/v3"
+      }
+    ],
+    "help": "Leave as Standard unless the recording has more than one speaker."
+  }
+]

@@ -1,0 +1,69 @@
+[
+  {
+    "name": "success",
+    "type": "boolean",
+    "label": "Success"
+  },
+  {
+    "name": "predicted_emotion",
+    "type": "text",
+    "label": "Predicted Emotion"
+  },
+  {
+    "name": "confidence",
+    "type": "number",
+    "label": "Confidence"
+  },
+  {
+    "name": "expressions",
+    "type": "collection",
+    "label": "Expressions",
+    "spec": [
+      {
+        "name": "angry",
+        "type": "number",
+        "label": "Angry"
+      },
+      {
+        "name": "disgusted",
+        "type": "number",
+        "label": "Disgusted"
+      },
+      {
+        "name": "fearful",
+        "type": "number",
+        "label": "Fearful"
+      },
+      {
+        "name": "happy",
+        "type": "number",
+        "label": "Happy"
+      },
+      {
+        "name": "neutral",
+        "type": "number",
+        "label": "Neutral"
+      },
+      {
+        "name": "other",
+        "type": "number",
+        "label": "Other"
+      },
+      {
+        "name": "sad",
+        "type": "number",
+        "label": "Sad"
+      },
+      {
+        "name": "surprised",
+        "type": "number",
+        "label": "Surprised"
+      }
+    ]
+  },
+  {
+    "name": "remainingRequests",
+    "type": "number",
+    "label": "Credits Left"
+  }
+]

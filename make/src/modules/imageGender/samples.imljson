@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "detections": [
+    {
+      "category": "face",
+      "gender": "female",
+      "probability": 99
+    }
+  ],
+  "remainingRequests": 295
+}

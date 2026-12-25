@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "detections": [
+    {
+      "age": 27.4,
+      "probability": 99
+    }
+  ],
+  "remainingRequests": 295
+}

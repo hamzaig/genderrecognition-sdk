@@ -1,0 +1,10 @@
+{
+  "url": "/v1/voice-gender-recognition/api/url",
+  "method": "POST",
+  "body": {
+    "url": "{{parameters.url}}"
+  },
+  "response": {
+    "output": "{{body}}"
+  }
+}
