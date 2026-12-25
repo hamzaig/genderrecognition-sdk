@@ -28,5 +28,5 @@ jobs:
         run: test "ruby-v$(ruby -Ilib -e 'require "genderrecognition/version"; print GenderRecognition::VERSION')" = "$GITHUB_REF_NAME"
       - run: rake test
       - run: gem build genderrecognition.gemspec --strict
-      - uses: rubygems/configure-rubygems-credentials@v1
+      - uses: rubygems/configure-rubygems-credentials@v2
       - run: gem push "genderrecognition-${GITHUB_REF_NAME#ruby-v}.gem"
