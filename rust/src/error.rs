@@ -45,11 +45,11 @@ pub enum Error {
     Io(std::io::Error),
     /// HTTP 400 and other 4xx: the request was not valid (missing name, unsupported file type).
     BadRequest(Box<ApiError>),
-    /// HTTP 401 (no API key) or 404 with "Invalid API key".
+    /// HTTP 401: no API key or an invalid key. An older 404 "Invalid API key" answer is treated the same.
     Authentication(Box<ApiError>),
     /// Not enough credits left on the key (HTTP 402, or 400 with `RATE_LIMIT_EXCEEDED`).
     QuotaExceeded(Box<ApiError>),
-    /// HTTP 404 for anything other than an invalid key: usually a wrong base URL.
+    /// HTTP 404: usually a wrong base URL.
     NotFound(Box<ApiError>),
     /// HTTP 429: too many requests in a short time.
     RateLimit(Box<ApiError>),

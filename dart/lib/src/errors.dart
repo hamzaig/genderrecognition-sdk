@@ -84,7 +84,7 @@ class BadRequestException extends ApiException {
   String get _label => 'BadRequestException';
 }
 
-/// HTTP 401 (no API key) or 404 with "Invalid API key".
+/// HTTP 401: no API key or an invalid key. An older 404 "Invalid API key" answer is treated the same.
 class AuthenticationException extends ApiException {
   /// Creates the exception.
   AuthenticationException(
@@ -121,7 +121,7 @@ class QuotaExceededException extends ApiException {
   String get _label => 'QuotaExceededException';
 }
 
-/// HTTP 404 for anything other than an invalid key: usually a wrong base URL.
+/// HTTP 404: usually a wrong base URL.
 class NotFoundException extends ApiException {
   /// Creates the exception.
   NotFoundException(

@@ -74,7 +74,7 @@ namespace GenderRecognition
         }
     }
 
-    /// <summary>HTTP 401 (no API key) or 404 with "Invalid API key".</summary>
+    /// <summary>HTTP 401: no API key or an invalid key. An older 404 "Invalid API key" answer is treated the same.</summary>
     public class AuthenticationException : ApiException
     {
         /// <inheritdoc cref="ApiException(int, string, string, string)"/>
@@ -94,7 +94,7 @@ namespace GenderRecognition
         }
     }
 
-    /// <summary>HTTP 404 for anything other than an invalid key: usually a wrong base URL.</summary>
+    /// <summary>HTTP 404: usually a wrong base URL.</summary>
     public class NotFoundException : ApiException
     {
         /// <inheritdoc cref="ApiException(int, string, string, string)"/>

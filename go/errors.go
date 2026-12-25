@@ -57,14 +57,14 @@ func (e *APIError) Error() string {
 // missing name, an unsupported file type and so on).
 type BadRequestError struct{ *APIError }
 
-// AuthenticationError is HTTP 401 (no API key) or 404 with "Invalid API key".
+// AuthenticationError is HTTP 401: no API key or an invalid key. An older 404 "Invalid API key" answer is treated the same.
 type AuthenticationError struct{ *APIError }
 
 // QuotaExceededError means the key has too little quota left (HTTP 402, or
 // 400 with the code RATE_LIMIT_EXCEEDED).
 type QuotaExceededError struct{ *APIError }
 
-// NotFoundError is HTTP 404 for anything other than an invalid key: usually a
+// NotFoundError is HTTP 404: usually a
 // wrong base URL.
 type NotFoundError struct{ *APIError }
 

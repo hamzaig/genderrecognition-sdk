@@ -109,12 +109,12 @@ Errors from a failed API call inherit from `GenderRecognition::Error`. HTTP erro
 
 | Class | When |
 | --- | --- |
-| `AuthenticationError` | No key (401) or an invalid key (404 "Invalid API key") |
+| `AuthenticationError` | No key or an invalid key (401) |
 | `QuotaExceededError` | Not enough credits left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `BadRequestError` | Other 4xx: a missing name, an unsupported file... |
 | `RateLimitError` | 429 |
 | `InternalServerError` | 5xx |
-| `NotFoundError` | 404 for anything but the key, usually a wrong `base_url` |
+| `NotFoundError` | 404, usually a wrong `base_url` |
 | `APIConnectionError` | The API could not be reached |
 | `APITimeoutError` | No answer within `timeout` (a kind of `APIConnectionError`) |
 

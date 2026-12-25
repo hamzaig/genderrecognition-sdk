@@ -123,12 +123,12 @@ All exceptions are unchecked. Those from a failed API call extend `GenderRecogni
 
 | Class | When |
 | --- | --- |
-| `AuthenticationException` | No key (401) or an invalid key (404 "Invalid API key") |
+| `AuthenticationException` | No key or an invalid key (401) |
 | `QuotaExceededException` | Not enough credits left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `BadRequestException` | Other 4xx: a missing name, an unsupported file… |
 | `RateLimitException` | 429 |
 | `InternalServerException` | 5xx |
-| `NotFoundException` | 404 for anything but the key, usually a wrong `baseUrl` |
+| `NotFoundException` | 404, usually a wrong `baseUrl` |
 | `ApiConnectionException` | The API could not be reached |
 | `ApiTimeoutException` | No answer within the timeout (extends `ApiConnectionException`) |
 

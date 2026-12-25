@@ -38,11 +38,11 @@ module GenderRecognition
 
   # HTTP 400 and other 4xx: the request was not valid (missing name, unsupported file type...).
   class BadRequestError < APIError; end
-  # HTTP 401 (no API key) or 404 with "Invalid API key".
+  # HTTP 401: no API key or an invalid key. An older 404 "Invalid API key" answer is treated the same.
   class AuthenticationError < APIError; end
   # Not enough credits left on the key (HTTP 402, or 400 with RATE_LIMIT_EXCEEDED).
   class QuotaExceededError < APIError; end
-  # HTTP 404 for anything other than an invalid key: usually a wrong base_url.
+  # HTTP 404: usually a wrong base_url.
   class NotFoundError < APIError; end
   # HTTP 429: too many requests in a short time.
   class RateLimitError < APIError; end

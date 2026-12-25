@@ -122,12 +122,12 @@ HTTP errors are typed, and each one unwraps to an `*APIError` with `StatusCode`,
 
 | Type | When |
 | --- | --- |
-| `*AuthenticationError` | No key (401) or an invalid key (404 "Invalid API key") |
+| `*AuthenticationError` | No key or an invalid key (401) |
 | `*QuotaExceededError` | Not enough left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `*BadRequestError` | Other 4xx: a missing name, an unsupported file… |
 | `*RateLimitError` | 429 |
 | `*InternalServerError` | 5xx |
-| `*NotFoundError` | 404 for anything but the key, usually a wrong base URL |
+| `*NotFoundError` | 404, usually a wrong base URL |
 | `*ConnectionError` | The API could not be reached |
 | `*TimeoutError` | No answer within the timeout; it unwraps to a `*ConnectionError` |
 

@@ -1,6 +1,6 @@
 package com.genderrecognition;
 
-/** HTTP 404 for anything other than an invalid key: usually a wrong {@code baseUrl}. */
+/** HTTP 404: usually a wrong {@code baseUrl}. */
 public class NotFoundException extends ApiException {
     private static final long serialVersionUID = 1L;
 

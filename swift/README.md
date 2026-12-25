@@ -6,7 +6,7 @@ The official Swift client for the [GenderRecognition.com API](https://www.gender
 - **Voice:** gender, age, emotion, deepfake detection, audio quality and speaker verification.
 - **Photos:** gender and age.
 
-The package uses Foundation only and has no dependencies. It needs Swift 5.9 or later, and runs on iOS 15, macOS 12, tvOS 15, watchOS 8 and Linux.
+The package uses Foundation only and has no dependencies. It needs Swift 5.9 or later, and its minimum platform versions are iOS 15, macOS 12, tvOS 15 and watchOS 8. Its tests also pass on Linux.
 
 > **Do not ship your API key inside an app.** Anyone can read a key out of an app that is installed on their device. Call the API from your own server and let your app talk to that server. See [Keep the key on your server](#keep-the-key-on-your-server).
 
@@ -116,12 +116,12 @@ Every error the SDK throws itself is a `GenderRecognitionError`. The cases that 
 
 | Case | When |
 | --- | --- |
-| `.authentication` | No key (401) or an invalid key (404 "Invalid API key") |
+| `.authentication` | No key or an invalid key (401) |
 | `.quotaExceeded` | Not enough credits left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `.badRequest` | Other 4xx: a missing name, an unsupported file… |
 | `.rateLimit` | 429 |
 | `.server` | 5xx |
-| `.notFound` | 404 for anything but the key, usually a wrong `baseURL` |
+| `.notFound` | 404, usually a wrong `baseURL` |
 | `.api` | Any other answer that is not a result: a redirect, or a success response the SDK could not read |
 | `.connection` | The API could not be reached |
 | `.timeout` | No answer within `timeout` |

@@ -113,12 +113,12 @@ Exceptions for a failed API call are in the `GenderRecognition\Exception` namesp
 
 | Class | When |
 | --- | --- |
-| `AuthenticationError` | No key (401) or an invalid key (404 "Invalid API key") |
+| `AuthenticationError` | No key or an invalid key (401) |
 | `QuotaExceededError` | Not enough credits left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `BadRequestError` | Other 4xx: a missing name, an unsupported file… |
 | `RateLimitError` | 429 |
 | `InternalServerError` | 5xx |
-| `NotFoundError` | 404 for anything but the key, usually a wrong `baseUrl` |
+| `NotFoundError` | 404, usually a wrong `baseUrl` |
 | `APIConnectionError` | The API could not be reached |
 | `APITimeoutError` | No answer within `timeout` |
 

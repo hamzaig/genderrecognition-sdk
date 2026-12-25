@@ -51,7 +51,7 @@ class BadRequestError(APIError):
 
 
 class AuthenticationError(APIError):
-    """HTTP 401 (no API key) or 404 with "Invalid API key"."""
+    """HTTP 401: no API key or an invalid key. An older 404 "Invalid API key" answer is treated the same."""
 
 
 class QuotaExceededError(APIError):
@@ -59,7 +59,7 @@ class QuotaExceededError(APIError):
 
 
 class NotFoundError(APIError):
-    """HTTP 404 for anything other than an invalid key: usually a wrong ``base_url``."""
+    """HTTP 404: usually a wrong ``base_url``."""
 
 
 class RateLimitError(APIError):

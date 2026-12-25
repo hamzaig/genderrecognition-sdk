@@ -50,11 +50,11 @@ export class APIError extends GenderRecognitionError {
 
 /** HTTP 400 and other 4xx: the request was not valid (missing name, unsupported file type…). */
 export class BadRequestError extends APIError {}
-/** HTTP 401 (no API key) or 404 with "Invalid API key". */
+/** HTTP 401: no API key or an invalid key. An older 404 "Invalid API key" answer is treated the same. */
 export class AuthenticationError extends APIError {}
 /** Not enough requests left on the key (HTTP 402, or 400 with `RATE_LIMIT_EXCEEDED`). */
 export class QuotaExceededError extends APIError {}
-/** HTTP 404 for anything other than an invalid key: usually a wrong `baseUrl`. */
+/** HTTP 404: usually a wrong `baseUrl`. */
 export class NotFoundError extends APIError {}
 /** HTTP 429: too many requests in a short time. */
 export class RateLimitError extends APIError {}

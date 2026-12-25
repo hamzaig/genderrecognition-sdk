@@ -103,12 +103,12 @@ Every method returns `Result<_, genderrecognition::Error>`. The variants for an 
 
 | Variant | When |
 | --- | --- |
-| `Error::Authentication` | No key (401) or an invalid key (404 "Invalid API key") |
+| `Error::Authentication` | No key or an invalid key (401) |
 | `Error::QuotaExceeded` | Not enough credits left on the key (402, or 400 `RATE_LIMIT_EXCEEDED`) |
 | `Error::BadRequest` | Other 4xx: a missing name, an unsupported file |
 | `Error::RateLimit` | 429 |
 | `Error::Server` | 5xx |
-| `Error::NotFound` | 404 for anything but the key, usually a wrong base URL |
+| `Error::NotFound` | 404, usually a wrong base URL |
 | `Error::Api` | Another unexpected answer: a redirect, or a success response that is not the expected JSON |
 | `Error::Connection` | The API could not be reached |
 | `Error::Timeout` | No answer within the timeout |
