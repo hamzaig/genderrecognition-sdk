@@ -35,6 +35,7 @@ const handleErrors = (response, z) => {
 module.exports = {
   version: require('./package.json').version,
   platformVersion: require('zapier-platform-core').version,
+  flags: { cleanInputData: false },
   authentication,
   beforeRequest: [addApiKey],
   afterResponse: [handleErrors],

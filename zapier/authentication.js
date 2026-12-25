@@ -16,4 +16,6 @@ module.exports = {
   ],
   // Checks the key and reads the balance. It costs no credits.
   test: { method: 'GET', url: `${BASE_URL}/v1/account` },
+  // Tells two connected accounts apart without showing the key.
+  connectionLabel: (z, bundle) => `API key ending in ${String(bundle.authData.api_key || '').slice(-4)}`,
 };
