@@ -28,7 +28,7 @@ const nameOutput = (key, label, type = 'string') => [
   { key: 'success', label: 'Success', type: 'boolean' },
   { key: 'name', label: 'Name', type: 'string' },
   { key, label, type },
-  { key: 'confidence', label: 'Confidence (0-100)', type: 'integer' },
+  { key: 'confidence', label: 'Confidence (0-100)', type: 'number' },
   creditsField,
 ];
 
@@ -107,7 +107,7 @@ module.exports = [
     sample: { success: true, gender: 'female', confidence: 92, remainingRequests: 295 },
     outputFields: [
       { key: 'gender', label: 'Gender', type: 'string' },
-      { key: 'confidence', label: 'Confidence (0-100)', type: 'integer' },
+      { key: 'confidence', label: 'Confidence (0-100)', type: 'number' },
     ],
   }),
   byFile({
@@ -117,10 +117,10 @@ module.exports = [
     sample: { success: true, estimated_age_years: 32, confidence: 86, probabilities: { male: 86, female: 9, child: 5 }, remainingRequests: 295 },
     outputFields: [
       { key: 'estimated_age_years', label: 'Estimated Age (Years)', type: 'integer' },
-      { key: 'confidence', label: 'Confidence (0-100)', type: 'integer' },
-      { key: 'probabilities__male', label: 'Probability: Male', type: 'integer' },
-      { key: 'probabilities__female', label: 'Probability: Female', type: 'integer' },
-      { key: 'probabilities__child', label: 'Probability: Child', type: 'integer' },
+      { key: 'confidence', label: 'Confidence (0-100)', type: 'number' },
+      { key: 'probabilities__male', label: 'Probability: Male', type: 'number' },
+      { key: 'probabilities__female', label: 'Probability: Female', type: 'number' },
+      { key: 'probabilities__child', label: 'Probability: Child', type: 'number' },
     ],
   }),
   byFile({
@@ -130,9 +130,9 @@ module.exports = [
     sample: { success: true, prediction: 'real', confidence: 94, probabilities: { real: 94, fake: 6 }, remainingRequests: 295 },
     outputFields: [
       { key: 'prediction', label: 'Prediction (Real or Fake)', type: 'string' },
-      { key: 'confidence', label: 'Confidence (0-100)', type: 'integer' },
-      { key: 'probabilities__real', label: 'Probability: Real', type: 'integer' },
-      { key: 'probabilities__fake', label: 'Probability: Fake', type: 'integer' },
+      { key: 'confidence', label: 'Confidence (0-100)', type: 'number' },
+      { key: 'probabilities__real', label: 'Probability: Real', type: 'number' },
+      { key: 'probabilities__fake', label: 'Probability: Fake', type: 'number' },
     ],
   }),
   byFile({
@@ -146,7 +146,7 @@ module.exports = [
     },
     outputFields: [
       { key: 'predicted_emotion', label: 'Emotion', type: 'string' },
-      { key: 'confidence', label: 'Confidence (0-100)', type: 'integer' },
+      { key: 'confidence', label: 'Confidence (0-100)', type: 'number' },
     ],
   }),
   byFile({
@@ -186,7 +186,7 @@ module.exports = [
     },
     outputFields: [
       { key: 'same_speaker', label: 'Same Speaker', type: 'boolean' },
-      { key: 'similarity', label: 'Similarity (0-100)', type: 'integer' },
+      { key: 'similarity', label: 'Similarity (0-100)', type: 'number' },
       { key: 'threshold', label: 'Threshold', type: 'integer' },
     ],
   }),
@@ -198,7 +198,7 @@ module.exports = [
     outputFields: [
       { key: 'detections[]category', label: 'Detection Category', type: 'string' },
       { key: 'detections[]gender', label: 'Detection Gender', type: 'string' },
-      { key: 'detections[]probability', label: 'Detection Probability (0-100)', type: 'integer' },
+      { key: 'detections[]probability', label: 'Detection Probability (0-100)', type: 'number' },
     ],
   }),
   byFile({
@@ -208,7 +208,7 @@ module.exports = [
     sample: { success: true, detections: [{ age: 27.4, probability: 99 }], remainingRequests: 295 },
     outputFields: [
       { key: 'detections[]age', label: 'Detection Age', type: 'number' },
-      { key: 'detections[]probability', label: 'Detection Probability (0-100)', type: 'integer' },
+      { key: 'detections[]probability', label: 'Detection Probability (0-100)', type: 'number' },
     ],
   }),
 ];
