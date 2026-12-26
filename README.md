@@ -50,7 +50,8 @@ voice = gvr.voice_age("interview.mp3")
 - [API reference](https://www.genderrecognition.com/docs) and the [OpenAPI spec](https://www.genderrecognition.com/openapi.json)
 - [MCP server](https://www.genderrecognition.com/docs/mcp) for Claude, ChatGPT and other AI assistants
 - [Postman collection](postman/) with one request for each endpoint, also in a [public Postman workspace](https://www.postman.com/hamzaig-3995145/genderrecognition-com-api)
-- [No-code guide](https://www.genderrecognition.com/docs/no-code) for Zapier, Make, n8n and Pipedream, an [n8n community node](n8n/) and the source of the [Zapier integration](zapier/)
+- [No-code guide](https://www.genderrecognition.com/docs/no-code) for Zapier, Make, n8n and Pipedream, an [n8n community node](n8n/) the source of the [Zapier integration](zapier/) and of the [Make app](make/)
+- [Google Sheets script](google-sheets/) that fills gender, age, ethnicity or language for a column of names
 - [RapidAPI listing](https://rapidapi.com/hamzaig/api/gender-recognition-api-name-voice-and-image) with a free plan of 100 requests a month
 
 ## Development
