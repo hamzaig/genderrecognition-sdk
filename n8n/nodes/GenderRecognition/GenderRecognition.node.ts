@@ -112,7 +112,17 @@ const properties: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: 'e.g. Morgan',
-		displayOptions: { show: { resource: ['name'] } },
+		description: 'Optional. A last name can make the result more accurate.',
+		displayOptions: { show: { resource: ['name'], operation: ['gender'] } },
+	},
+	{
+		displayName: 'Last Name',
+		name: 'lastName',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'e.g. Morgan',
+		displayOptions: { show: { resource: ['name'], operation: ['age', 'ethnicity', 'language'] } },
 	},
 	{
 		displayName: 'Audio URL',

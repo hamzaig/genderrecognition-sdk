@@ -14,9 +14,9 @@ var CACHE_SECONDS = 21600; // custom function results are kept for six hours
 
 var LOOKUPS = {
   gender: { path: '/v1/voice-gender-recognition/api/name', field: 'gender', title: 'Gender' },
-  age: { path: '/v1/voice-gender-recognition/api/age', field: 'age', title: 'Age' },
-  ethnicity: { path: '/v1/voice-gender-recognition/api/ethnicity', field: 'ethnicity', title: 'Ethnicity' },
-  language: { path: '/v1/voice-gender-recognition/api/language', field: 'language', title: 'Language' },
+  age: { path: '/v1/voice-gender-recognition/api/age', field: 'age', title: 'Age', needsLastName: true },
+  ethnicity: { path: '/v1/voice-gender-recognition/api/ethnicity', field: 'ethnicity', title: 'Ethnicity', needsLastName: true },
+  language: { path: '/v1/voice-gender-recognition/api/language', field: 'language', title: 'Language', needsLastName: true },
 };
 
 function onInstall(e) {
@@ -124,6 +124,10 @@ function namesFromValues_(values) {
   return names;
 }
 
+function count_(number, word) {
+  return number + ' ' + word + (number === 1 ? '' : 's');
+}
+
 function fillSelection_(kind) {
   var ui = SpreadsheetApp.getUi();
   var key = getApiKey_();
@@ -136,16 +140,30 @@ function fillSelection_(kind) {
   if (names.length > MAX_ROWS) return ui.alert('Select at most ' + MAX_ROWS + ' names at a time. This selection has ' + names.length + '.');
 
   var lookup = LOOKUPS[kind];
+  // The API needs a last name for age, ethnicity and language. Rows without one are not sent.
+  var skipped = [];
+  if (lookup.needsLastName) {
+    skipped = names.filter(function (name) { return !name.lastName; });
+    names = names.filter(function (name) { return name.lastName; });
+    if (!names.length) {
+      return ui.alert(
+        lookup.title + ' needs a last name',
+        'Select two columns: first names, then last names. Only "Fill gender" works with first names alone.',
+        ui.ButtonSet.OK
+      );
+    }
+  }
   var outputColumn = range.getColumn() + range.getNumColumns();
   var confirm = ui.alert(
-    'Fill ' + lookup.title.toLowerCase() + ' for ' + names.length + ' names?',
-    'This uses ' + names.length + ' credits (1 per name) and writes the result and its confidence into the two columns to the right of the selection, replacing what is there.',
+    'Fill ' + lookup.title.toLowerCase() + ' for ' + count_(names.length, 'name') + '?',
+    'This uses ' + count_(names.length, 'credit') + ' (1 per name) and writes the result and its confidence into the two columns to the right of the selection, replacing what is there.',
     ui.ButtonSet.OK_CANCEL
   );
   if (confirm !== ui.Button.OK) return;
 
   var output = [];
   for (var i = 0; i < range.getNumRows(); i++) output.push(['', '']);
+  for (var s = 0; s < skipped.length; s++) output[skipped[s].row] = ['Last name needed', ''];
   var done = 0;
   var stopped = '';
   for (var start = 0; start < names.length && !stopped; start += BATCH) {
@@ -164,7 +182,7 @@ function fillSelection_(kind) {
     }
   }
   range.getSheet().getRange(range.getRow(), outputColumn, output.length, 2).setValues(output);
-  ui.alert(stopped ? 'Stopped after ' + done + ' names' : 'Done', stopped || done + ' names filled.', ui.ButtonSet.OK);
+  ui.alert(stopped ? 'Stopped after ' + count_(done, 'name') : 'Done', stopped || count_(done, 'name') + ' filled.' + (skipped.length ? ' ' + skipped.length + ' skipped: no last name.' : ''), ui.ButtonSet.OK);
 }
 
 /** Shared by the custom functions. Results are cached so a recalculation does not use credits again. */
@@ -172,6 +190,9 @@ function lookupName_(kind, firstName, lastName) {
   var first = String(firstName == null ? '' : firstName).trim();
   var last = String(lastName == null ? '' : lastName).trim();
   if (!first) return '';
+  if (LOOKUPS[kind].needsLastName && !last) {
+    throw new Error(LOOKUPS[kind].title + ' needs a last name too, for example =' + kind.toUpperCase() + '_BY_NAME(A2, B2)');
+  }
   var key = getApiKey_();
   if (!key) throw new Error('Set your API key first: Extensions > GenderRecognition > Set API key');
   var cache = CacheService.getUserCache();
@@ -202,7 +223,7 @@ function GENDER_BY_NAME(firstName, lastName) {
 /**
  * Estimates the likely age of a person with a name. Uses 1 credit the first time a name is looked up.
  * @param {string} firstName The first name.
- * @param {string} lastName Optional. The last name.
+ * @param {string} lastName The last name.
  * @return The likely age.
  * @customfunction
  */
@@ -213,7 +234,7 @@ function AGE_BY_NAME(firstName, lastName) {
 /**
  * Estimates the likely ethnicity for a name. Uses 1 credit the first time a name is looked up.
  * @param {string} firstName The first name.
- * @param {string} lastName Optional. The last name.
+ * @param {string} lastName The last name.
  * @return The likely ethnicity.
  * @customfunction
  */
@@ -224,7 +245,7 @@ function ETHNICITY_BY_NAME(firstName, lastName) {
 /**
  * Estimates the language a name comes from. Uses 1 credit the first time a name is looked up.
  * @param {string} firstName The first name.
- * @param {string} lastName Optional. The last name.
+ * @param {string} lastName The last name.
  * @return The likely language.
  * @customfunction
  */

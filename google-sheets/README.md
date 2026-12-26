@@ -14,7 +14,7 @@ The script asks for three permissions: the current spreadsheet only, showing its
 ## Use it
 
 1. **Extensions > GenderRecognition > Set API key** and paste your key. Create a free key at https://www.genderrecognition.com/key (300 credits, no card). The key is checked without using credits and stored for your Google account only.
-2. Select the cells with first names. If you select two columns, the second is read as the last name.
+2. Select the cells with first names. If you select two columns, the second is read as the last name. Gender works with first names alone; age, ethnicity and language need the last name too, so select both columns for those.
 3. Choose **Fill gender for selected names** (or age, ethnicity, language). The result and its confidence (0 to 100) are written into the two columns to the right of the selection.
 
 A fill uses 1 credit per name, asks before it starts, takes up to 1,000 names at a time and skips empty cells. It stops if the key is rejected or the credits run out.

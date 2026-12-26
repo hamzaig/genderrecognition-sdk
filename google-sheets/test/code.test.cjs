@@ -79,3 +79,14 @@ test('custom function caches a result and reports a bad key', () => {
   const bad = load({ answer: () => reply(401, { error: 'Invalid API key', code: 'INVALID_API_KEY' }) });
   assert.throws(() => bad.sandbox.GENDER_BY_NAME('Maria'), /not valid/);
 });
+
+test('age, ethnicity and language skip rows without a last name', () => {
+  const { sandbox, calls } = load({ values: [['Alex', 'Morgan'], ['Maria', '']] });
+  sandbox.fillAge();
+  assert.equal(calls.fetch.length, 1);
+  assert.equal(JSON.parse(JSON.stringify(calls.written.v))[1][0], 'Last name needed');
+  const oneColumn = load({ values: [['Maria'], ['James']] });
+  oneColumn.sandbox.fillLanguage();
+  assert.equal(oneColumn.calls.fetch.length, 0);
+  assert.throws(() => oneColumn.sandbox.AGE_BY_NAME('Maria'), /needs a last name/);
+});

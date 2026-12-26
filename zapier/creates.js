@@ -2,9 +2,12 @@
 
 const { postJson, postFiles } = require('./lib');
 
-const nameFields = [
+// The API takes a first name alone for gender; age, ethnicity and language need the last name too.
+const nameFields = (lastNameRequired) => [
   { key: 'firstName', label: 'First Name', type: 'string', required: true, helpText: 'The first name to check, for example `Alex`.' },
-  { key: 'lastName', label: 'Last Name', type: 'string', required: false, helpText: 'Optional. A last name can make the result more accurate.' },
+  lastNameRequired
+    ? { key: 'lastName', label: 'Last Name', type: 'string', required: true, helpText: 'The last name, for example `Morgan`.' }
+    : { key: 'lastName', label: 'Last Name', type: 'string', required: false, helpText: 'Optional. A last name can make the result more accurate.' },
 ];
 
 const audioField = (key = 'file', label = 'Audio File') => ({
@@ -37,7 +40,7 @@ const byName = ({ key, noun, label, description, path, outputKey, outputLabel, o
   noun,
   display: { label, description },
   operation: {
-    inputFields: nameFields,
+    inputFields: nameFields(key !== 'name_gender'),
     perform: (z, bundle) => {
       const body = { firstName: bundle.inputData.firstName };
       if (bundle.inputData.lastName) body.lastName = bundle.inputData.lastName;

@@ -60,7 +60,9 @@ for (const c of creates) {
   if (c.key.startsWith('name_')) {
     m.expect = [
       { name: 'firstName', type: 'text', label: 'First Name', required: true, help: 'The first name to check, for example `Alex`.' },
-      { name: 'lastName', type: 'text', label: 'Last Name', help: 'Optional. A last name can make the result more accurate.' },
+      c.key === 'name_gender'
+        ? { name: 'lastName', type: 'text', label: 'Last Name', help: 'Optional. A last name can make the result more accurate.' }
+        : { name: 'lastName', type: 'text', label: 'Last Name', required: true, help: 'The last name, for example `Morgan`.' },
     ];
     m.api = { url: PATHS[c.key], method: 'POST', body: { firstName: '{{parameters.firstName}}', lastName: '{{parameters.lastName}}' }, response: { output: '{{body}}' } };
   } else if (c.key === 'speaker_verification') {

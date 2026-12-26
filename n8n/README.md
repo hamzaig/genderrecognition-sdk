@@ -12,7 +12,7 @@ Create a free API key on the [API key page](https://www.genderrecognition.com/ke
 
 ## Operations
 
-**Name** (1 credit each): Get Gender, Get Age, Get Ethnicity, Get Language. Fields: First Name, and Last Name (optional).
+**Name** (1 credit each): Get Gender, Get Age, Get Ethnicity, Get Language. Fields: First Name and Last Name. The last name is optional for Get Gender and required for the other three.
 
 **Voice** (5 credits each; V3 uses 10):
 
