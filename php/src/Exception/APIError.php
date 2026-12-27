@@ -69,7 +69,7 @@ class APIError extends GenderRecognitionError
     }
 
     /**
-     * The API sends either `{"error": "text"}` or
+     * The API sends either `{"error": "text", "code": "…"}` (the code is not always there) or
      * `{"error": {code, message, detailedMessage, details, suggested_action}}`.
      *
      * @return array{0: string, 1: string|null, 2: string|null, 3: array<string, mixed>|null, 4: string|null}
@@ -104,6 +104,9 @@ class APIError extends GenderRecognitionError
                 }
             } elseif (is_string($topMessage) && trim($topMessage) !== '') {
                 $message = $topMessage;
+            }
+            if ($errorCode === null && is_string($body['code'] ?? null)) {
+                $errorCode = $body['code'];
             }
         } elseif (is_string($body)) {
             $text = trim($body);

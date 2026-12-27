@@ -25,6 +25,7 @@ from ._errors import (
 )
 from ._files import BinaryData, FileInput
 from ._types import (
+    AccountResult,
     AgeByImageResult,
     AgeByNameResult,
     AudioFileInfo,
@@ -72,6 +73,7 @@ __all__ = [
     "InternalServerError",
     "APIConnectionError",
     "APITimeoutError",
+    "AccountResult",
     "AgeByImageResult",
     "AgeByNameResult",
     "AudioFileInfo",

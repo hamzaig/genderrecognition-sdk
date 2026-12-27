@@ -89,12 +89,13 @@ class _Reply {
 }
 
 /// Sends one API request, retrying where that can help, and returns the text
-/// and status of a successful response.
+/// and status of a successful response. It is a POST of [body], or a GET when
+/// there is no [body].
 Future<({int status, String text})> send(
   Core core,
   String path, {
-  required Uint8List body,
-  required String contentType,
+  Uint8List? body,
+  String? contentType,
   RequestOptions? options,
   bool text = false,
 }) async {
@@ -202,8 +203,8 @@ Future<_Reply> _attempt(
   Core core,
   Uri uri,
   Map<String, String> baseHeaders,
-  Uint8List body,
-  String contentType,
+  Uint8List? body,
+  String? contentType,
   Duration timeout,
   Future<void>? userAbort,
 ) {
@@ -226,14 +227,23 @@ Future<_Reply> _attempt(
     onError: (Object _) {},
   ));
 
-  final request = http.AbortableRequest('POST', uri, abortTrigger: abort.future)
+  final request = http.AbortableRequest(
+    body == null ? 'GET' : 'POST',
+    uri,
+    abortTrigger: abort.future,
+  )
     // A redirected POST would be resent without its body.
     ..followRedirects = false
     ..headers.addAll(baseHeaders)
     ..headers.addAll(core.headers)
-    ..headers['apiKey'] = core.apiKey
-    ..headers['Content-Type'] = contentType
-    ..bodyBytes = body;
+    ..headers['apiKey'] = core.apiKey;
+  if (body == null) {
+    request.headers.remove('Content-Type'); // no body to describe
+  } else {
+    request
+      ..headers['Content-Type'] = contentType!
+      ..bodyBytes = body;
+  }
 
   () async {
     try {

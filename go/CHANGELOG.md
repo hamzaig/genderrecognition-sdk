@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (2026-12-27)
+
+- `Account(ctx)` checks the API key and returns the credits left (`RemainingRequests`). It uses no credits.
+- Errors now carry the code that the API sends next to a text error, for example `INVALID_API_KEY` for a wrong key. It was empty before.
+
 ## 1.0.0 (2026-12-25)
 
 First release.

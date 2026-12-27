@@ -17,5 +17,5 @@
 //
 // Every call spends credits from the key: 1 for a name call, 5 for a voice or
 // image call, 10 for gender by voice with model v3, 0 for CSV validation and
-// 1 per row for CSV processing.
+// Account, and 1 per row for CSV processing.
 package genderrecognition

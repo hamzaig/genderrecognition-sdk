@@ -51,8 +51,8 @@ export function checkRetries(value: unknown): number {
 // when the first attempt finished on the server after the connection broke.
 const RETRY_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
 
-/** @internal Sends one API request, retrying where that can help. */
-export async function send(core: Core, path: string, body: RequestBody, options: RequestOptions = {}, as: "json" | "text" = "json"): Promise<unknown> {
+/** @internal Sends one API request, retrying where that can help. A `null` body sends a GET. */
+export async function send(core: Core, path: string, body: RequestBody | null, options: RequestOptions = {}, as: "json" | "text" = "json"): Promise<unknown> {
   const timeout = options.timeout === undefined ? core.timeout : checkTimeout(options.timeout);
   const maxRetries = options.maxRetries === undefined ? core.maxRetries : checkRetries(options.maxRetries);
   // Header names are case-insensitive, so set them one by one: extra headers
@@ -63,18 +63,18 @@ export async function send(core: Core, path: string, body: RequestBody, options:
   });
   for (const [name, value] of Object.entries(core.headers)) headers.set(name, value);
   headers.set("apiKey", core.apiKey);
-  if ("json" in body) headers.set("Content-Type", "application/json");
-  else headers.delete("Content-Type"); // fetch adds it, with the multipart boundary
+  if (body && "json" in body) headers.set("Content-Type", "application/json");
+  else headers.delete("Content-Type"); // none for a GET; for a form, fetch adds it with the multipart boundary
 
   for (let attempt = 0; ; attempt += 1) {
-    const payload: BodyInit = "json" in body ? JSON.stringify(body.json) : body.form();
+    const payload: BodyInit | undefined = !body ? undefined : "json" in body ? JSON.stringify(body.json) : body.form();
     const deadline = startDeadline(timeout, options.signal);
 
     let response: Response;
     let text: string;
     try {
       // Redirects are not followed: fetch would resend a redirected POST as a GET without its body.
-      response = await core.fetch(core.baseUrl + path, { method: "POST", headers, body: payload, signal: deadline.signal, redirect: "manual" });
+      response = await core.fetch(core.baseUrl + path, { method: body ? "POST" : "GET", headers, body: payload, signal: deadline.signal, redirect: "manual" });
       text = await response.text();
     } catch (error) {
       deadline.clear();

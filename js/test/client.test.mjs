@@ -118,6 +118,28 @@ test("name endpoints post JSON with the key and return the API's JSON", async ()
   });
 });
 
+test("account sends a GET without a body and returns the credits left", async () => {
+  await withApi(() => ({ json: { success: true, remainingRequests: 135 } }), async (gvr, api) => {
+    assert.deepEqual(await gvr.account(), { success: true, remainingRequests: 135 });
+    assert.equal(api.requests.length, 1);
+    const request = api.requests[0];
+    assert.equal(request.method, "GET");
+    assert.equal(request.path, "/v1/account");
+    assert.equal(request.headers.apikey, KEY);
+    assert.equal(request.headers.accept, "application/json");
+    assert.equal(request.headers["user-agent"], `genderrecognition-node/${VERSION}`);
+    assert.equal(request.headers["content-type"], undefined);
+    assert.equal(request.body.length, 0);
+  }, { headers: { "Content-Type": "text/plain" } });
+});
+
+test("account with a bad key is an AuthenticationError", async () => {
+  await withApi(() => ({ status: 401, json: { error: "Invalid API key", code: "INVALID_API_KEY" } }), async (gvr, api) => {
+    await assert.rejects(gvr.account(), (error) => error instanceof AuthenticationError && error.status === 401 && error.code === "INVALID_API_KEY" && error.message === "Invalid API key");
+    assert.equal(api.requests.length, 1);
+  });
+});
+
 test("names are checked before any request is sent", async () => {
   await withApi(undefined, async (gvr, api) => {
     for (const method of ["ageByName", "ethnicityByName", "languageByName"]) {

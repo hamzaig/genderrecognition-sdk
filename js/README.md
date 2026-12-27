@@ -46,6 +46,16 @@ Every method returns the API's JSON response unchanged, so the response examples
 | [`ageByImage(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections[]` with `age` | 5 |
 | [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few credits | 0 |
 | [`processCsv(file, { responseFormat })`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as JSON or CSV text | 1 per row |
+| [`account()`](https://www.genderrecognition.com/docs/authentication) | `remainingRequests`, the credits left on the key | 0 |
+
+## Checking your key
+
+`account()` checks your API key and returns the credits left. Uses no credits.
+
+```ts
+const { remainingRequests } = await gvr.account();
+console.log(remainingRequests, "credits left");
+```
 
 ## Voice and image files
 

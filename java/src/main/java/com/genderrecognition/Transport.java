@@ -101,6 +101,7 @@ final class Transport {
                 throw new IllegalArgumentException("The header " + header.getKey() + " cannot be sent: " + error.getMessage(), error);
             }
         }
+        if (body == null) return builder.GET().build();
         builder.setHeader("Content-Type", body.contentType);
         return builder.POST(HttpRequest.BodyPublishers.ofByteArray(body.bytes)).build();
     }
@@ -108,6 +109,7 @@ final class Transport {
     /**
      * Sends the request and returns the parsed JSON, or the response text when {@code text} is set.
      *
+     * @param body the body to POST, or {@code null} to send a GET
      * @param defaultRetries the retries to use when the options give none, or {@code null} for the client's
      */
     Object send(String path, Uploads.Body body, RequestOptions options, Integer defaultRetries, boolean text) {

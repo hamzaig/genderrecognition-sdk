@@ -331,6 +331,14 @@ class GenderRecognition {
   }) async =>
       (await _csv(file, options, text: true)).text;
 
+  // Account ------------------------------------------------------------------
+
+  /// Checks your API key and returns the credits left. Uses no credits.
+  Future<AccountResult> account({RequestOptions? options}) async =>
+      AccountResult.fromJson(parseResponse(
+        await send(_core, '/v1/account', options: options),
+      ));
+
   // Helpers ------------------------------------------------------------------
 
   Future<Json> _json(

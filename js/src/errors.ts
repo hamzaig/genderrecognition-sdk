@@ -82,13 +82,13 @@ export function errorFromResponse(status: number, body: unknown, headers?: Heade
   return new APIError(status, message, full);
 }
 
-// The API sends either { "error": "text" } or
+// The API sends either { "error": "text", "code": "…" } (the code is not always there) or
 // { "error": { code, message, detailedMessage, details, suggested_action } }.
 function describe(status: number, body: unknown): { message: string; init: APIErrorInit } {
   let message = `Request failed with HTTP ${status}`;
   const init: APIErrorInit = {};
   if (body && typeof body === "object") {
-    const { error, message: topMessage } = body as { error?: unknown; message?: unknown };
+    const { error, message: topMessage, code } = body as { error?: unknown; message?: unknown; code?: unknown };
     if (typeof error === "string" && error.trim()) {
       message = error;
     } else if (error && typeof error === "object") {
@@ -102,6 +102,7 @@ function describe(status: number, body: unknown): { message: string; init: APIEr
     } else if (typeof topMessage === "string" && topMessage.trim()) {
       message = topMessage;
     }
+    if (init.code === undefined && typeof code === "string") init.code = code;
   } else if (typeof body === "string") {
     const text = body.trim();
     if (text && text.length <= 300 && !text.startsWith("<")) message = `${message}: ${text}`;

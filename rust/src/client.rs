@@ -200,6 +200,23 @@ impl Client {
         }
     }
 
+    // Account --------------------------------------------------------------------
+
+    /// Checks your API key and returns the credits left. Uses no credits.
+    pub async fn account(&self) -> Result<AccountResult, Error> {
+        parse(
+            send(
+                &self.core,
+                "/v1/account",
+                &Body::Empty,
+                self.timeout.unwrap_or(self.core.timeout),
+                self.retries(),
+                false,
+            )
+            .await?,
+        )
+    }
+
     // Names --------------------------------------------------------------------
 
     /// Gender most often associated with a name. `last_name` is optional here (the other

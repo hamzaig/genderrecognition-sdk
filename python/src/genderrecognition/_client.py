@@ -10,6 +10,7 @@ from ._core import Core
 from ._errors import GenderRecognitionError
 from ._files import FileInput, encode_multipart, to_upload
 from ._types import (
+    AccountResult,
     AgeByImageResult,
     AgeByNameResult,
     AudioQualityResult,
@@ -241,6 +242,12 @@ class GenderRecognition:
             ),
         )
 
+    # Account -----------------------------------------------------------------
+
+    def account(self, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> AccountResult:
+        """Checks your API key and returns the credits left. Uses no credits."""
+        return cast(AccountResult, self._core.send("/v1/account", None, None, timeout=_positive_or_none(timeout), max_retries=_retries_or_none(max_retries)))
+
     # Helpers -----------------------------------------------------------------
 
     def _json(self, path: str, payload: Dict[str, str], timeout: Optional[float], max_retries: Optional[int]) -> Any:
@@ -403,6 +410,10 @@ class AsyncGenderRecognition:
         call: Any = self._client.process_csv
         result = await asyncio.to_thread(call, file, response_format=response_format, filename=filename, timeout=timeout, max_retries=max_retries)
         return cast(Union[CsvProcessResult, str], result)
+
+    async def account(self, *, timeout: Optional[float] = None, max_retries: Optional[int] = None) -> AccountResult:
+        """Checks your API key and returns the credits left. Uses no credits."""
+        return await asyncio.to_thread(self._client.account, timeout=timeout, max_retries=max_retries)
 
 
 def _name_body(first_name: Any, last_name: Any, needs_last_name: bool = True) -> Dict[str, str]:

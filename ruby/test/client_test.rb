@@ -38,7 +38,7 @@ class ClientTest < Minitest::Test
   def test_version_matches_the_gemspec
     spec = Gem::Specification.load(File.expand_path("../genderrecognition.gemspec", __dir__))
     assert_equal VERSION, spec.version.to_s
-    assert_equal "1.0.0", VERSION
+    assert_equal "1.1.0", VERSION
     assert_empty spec.runtime_dependencies
   end
 
@@ -188,6 +188,34 @@ class ClientTest < Minitest::Test
     assert_equal ["Mina", "Orlani", "Female", 90, nil, "X"], [row.first_name, row.last_name, row.gender, row.gender_probability, row.age, row["city"]]
     assert_equal ["A", "bad row"], [done.data[1].first_name, done.data[1].error]
     assert_equal [2, 1, 7], [done.summary.total_rows, done.summary.processed_rows, done.summary.remaining_requests]
+  end
+
+  def test_account_gets_the_credits_left_without_a_body
+    body = { "success" => true, "remainingRequests" => 135 }
+    with_api(->(_r, _n) { { json: body } }, headers: { "Content-Type" => "text/plain" }) do |gvr, api|
+      result = gvr.account
+      assert_instance_of AccountResult, result
+      assert result.success?
+      assert_equal 135, result.remaining_requests
+      assert_equal body, result.to_h
+      request = api.requests[0]
+      assert_equal "GET", request.method
+      assert_equal "/v1/account", request.path
+      assert_equal KEY, request.headers["apikey"]
+      assert_equal "genderrecognition-ruby/#{VERSION}", request.headers["user-agent"]
+      assert_equal "", request.body
+      refute request.headers.key?("content-type")
+      refute request.headers.key?("content-length")
+    end
+  end
+
+  def test_account_with_an_invalid_key_raises_an_authentication_error
+    reply = { status: 401, json: { "error" => "Invalid API key", "code" => "INVALID_API_KEY" } }
+    with_api(->(_r, _n) { reply }) do |gvr, api|
+      error = assert_raises(AuthenticationError) { gvr.account }
+      assert_equal [401, "Invalid API key", "INVALID_API_KEY"], [error.status, error.message, error.code]
+      assert_equal 1, api.requests.size
+    end
   end
 
   def test_names_are_checked_before_any_request_is_sent

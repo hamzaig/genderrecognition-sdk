@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-27)
+
+- `account()` checks the API key and returns the credits left (`remainingRequests`). It uses no credits.
+- Errors now carry the code that the API sends next to a text error, for example `INVALID_API_KEY` for a wrong key. It was empty before.
+
 ## 1.1.0 (2026-12-24)
 
 - Gender by name works with a first name alone: `gender_by_name("Maria")`. `last_name` stays required for age, ethnicity and language, as in the API.

@@ -50,6 +50,16 @@ module GenderRecognition
       "#<#{self.class.name} base_url=#{@core.base_url.inspect}>"
     end
 
+    # Account ------------------------------------------------------------------
+
+    # Checks your API key and returns the credits left (`remaining_requests`). Uses no credits.
+    # @return [AccountResult]
+    def account(timeout: nil, max_retries: nil)
+      timeout = Client.check_timeout(timeout) unless timeout.nil?
+      max_retries = Client.check_retries(max_retries) unless max_retries.nil?
+      AccountResult.new(@core.send_request("/v1/account", nil, nil, timeout: timeout, max_retries: max_retries))
+    end
+
     # Names --------------------------------------------------------------------
 
     # Gender most often associated with a name. `last_name` is optional here (the other

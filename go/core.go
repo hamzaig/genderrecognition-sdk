@@ -66,8 +66,9 @@ func multipartPayload(uploads []upload, fields [][2]string) (payload, error) {
 	return payload{contentType: writer.FormDataContentType(), data: buffer.Bytes()}, nil
 }
 
-// send posts one API request, retrying where that can help, and returns the
-// body of a successful response.
+// send sends one API request, retrying where that can help, and returns the
+// body of a successful response. It posts the payload; the zero payload sends a
+// GET without a body.
 func (c *Client) send(ctx context.Context, path string, body payload, accept string, timeout time.Duration, maxRetries int) (int, http.Header, []byte, error) {
 	// Extra headers may replace Accept and User-Agent, but never the key or
 	// the content type.
@@ -79,14 +80,20 @@ func (c *Client) send(ctx context.Context, path string, body payload, accept str
 	}
 	header.Del("apiKey")
 	header["apiKey"] = []string{c.apiKey} // written as-is, not as "Apikey"
-	header.Set("Content-Type", body.contentType)
+	method := http.MethodPost
+	if body.contentType == "" {
+		method = http.MethodGet
+		header.Del("Content-Type")
+	} else {
+		header.Set("Content-Type", body.contentType)
+	}
 
 	for attempt := 0; ; attempt++ {
 		if err := ctx.Err(); err != nil {
 			return 0, nil, nil, err
 		}
 		attemptCtx, cancel := context.WithTimeout(ctx, timeout)
-		request, err := http.NewRequestWithContext(attemptCtx, http.MethodPost, c.baseURL+path, bytes.NewReader(body.data))
+		request, err := http.NewRequestWithContext(attemptCtx, method, c.baseURL+path, bytes.NewReader(body.data))
 		if err != nil {
 			cancel()
 			return 0, nil, nil, err

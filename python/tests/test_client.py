@@ -120,6 +120,29 @@ class FirstNameAlone(ApiTest):
         self.assertEqual([r.json() for r in api.requests], [{"firstName": "Maria"}, {"firstName": "Maria"}])
 
 
+class Account(ApiTest):
+    def test_account_sends_a_get_without_a_body(self):
+        api, gvr = self.api(lambda r, n: {"json": {"success": True, "remainingRequests": 135}}, headers={"content-type": "text/plain"})
+        self.assertEqual(gvr.account(), {"success": True, "remainingRequests": 135})
+        self.assertEqual(len(api.requests), 1)
+        request = api.requests[0]
+        self.assertEqual((request.method, request.path), ("GET", "/v1/account"))
+        self.assertEqual(request.headers["apikey"], KEY)
+        self.assertEqual(request.headers["accept"], "application/json")
+        self.assertEqual(request.headers["user-agent"], f"genderrecognition-python/{genderrecognition.__version__}")
+        self.assertNotIn("content-type", request.headers)
+        self.assertNotIn("content-length", request.headers)
+        self.assertEqual(request.body, b"")
+
+    def test_account_with_a_bad_key_is_an_authentication_error(self):
+        api, gvr = self.api(lambda r, n: {"status": 401, "json": {"error": "Invalid API key", "code": "INVALID_API_KEY"}})
+        with self.assertRaises(AuthenticationError) as caught:
+            gvr.account()
+        error = caught.exception
+        self.assertEqual((error.status, error.message, error.code), (401, "Invalid API key", "INVALID_API_KEY"))
+        self.assertEqual(len(api.requests), 1)
+
+
 class Uploads(ApiTest):
     def test_voice_model_picks_the_endpoint(self):
         api, gvr = self.api(lambda r, n: {"json": {"success": True, "gender": "female", "confidence": 92}})
@@ -444,6 +467,13 @@ class Async(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await gvr.age_by_name("Alex", "")
         self.assertEqual(await gvr.process_csv(b"firstName,lastName\nA,B\n"), NAME_OK)
+
+    async def test_async_account(self):
+        api = MockApi(lambda r, n: {"json": {"success": True, "remainingRequests": 135}})
+        self.addCleanup(api.close)
+        gvr = AsyncGenderRecognition(KEY, base_url=api.base_url)
+        self.assertEqual(await gvr.account(), {"success": True, "remainingRequests": 135})
+        self.assertEqual((api.requests[0].method, api.requests[0].path), ("GET", "/v1/account"))
 
     async def test_async_errors(self):
         api = MockApi(lambda r, n: {"status": 404, "json": {"error": "Invalid API key"}})

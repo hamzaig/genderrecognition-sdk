@@ -45,6 +45,7 @@ result.success?              # true when the API answered with "success": true
 
 | Method | What it returns | Credits used |
 | --- | --- | --- |
+| [`account`](https://www.genderrecognition.com/docs/authentication) | `remaining_requests`, the credits left on the key | 0 |
 | [`gender_by_name(first_name, last_name = nil)`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence` | 1 |
 | [`age_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicity_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
@@ -60,6 +61,12 @@ result.success?              # true when the API answered with "success": true
 | [`age_by_image(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections` with `age` | 5 |
 | [`validate_csv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; raises if the key has too few credits | 0 |
 | [`process_csv(file, response_format: "json")`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as a result object or CSV text | 1 per row |
+
+`account` checks your API key and returns the credits left. Uses no credits.
+
+```ruby
+puts gvr.account.remaining_requests # e.g. 135
+```
 
 ## Voice and image files
 

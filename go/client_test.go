@@ -551,6 +551,45 @@ func TestValidateCSVResult(t *testing.T) {
 	}
 }
 
+func TestAccountGetsTheCreditsLeft(t *testing.T) {
+	body := `{"success":true,"remainingRequests":135}`
+	client, api := newAPI(t, func(int, recorded) reply { return reply{Body: body} },
+		WithHeader("Content-Type", "text/plain"))
+	result, err := client.Account(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.Success || result.RemainingRequests == nil || *result.RemainingRequests != 135 || string(result.Raw) != body {
+		t.Errorf("result %+v", result)
+	}
+	r := api.request(0)
+	if r.Method != "GET" || r.Path != "/v1/account" || len(r.Body) != 0 {
+		t.Errorf("got %s %s with body %q, want GET /v1/account without a body", r.Method, r.Path, r.Body)
+	}
+	if r.Header.Get("apiKey") != testKey || r.Header.Get("User-Agent") != "genderrecognition-go/"+Version {
+		t.Errorf("headers %v", r.Header)
+	}
+	for _, name := range []string{"Content-Type", "Content-Length"} {
+		if values, ok := r.Header[name]; ok {
+			t.Errorf("%s was sent: %q", name, values)
+		}
+	}
+}
+
+func TestAccountWithAnInvalidKeyIsAnAuthenticationError(t *testing.T) {
+	client, api := newAPI(t, func(int, recorded) reply {
+		return reply{Status: 401, Body: `{"error":"Invalid API key","code":"INVALID_API_KEY"}`}
+	})
+	_, err := client.Account(context.Background())
+	var auth *AuthenticationError
+	if !errors.As(err, &auth) {
+		t.Fatalf("got %T %v", err, err)
+	}
+	if auth.StatusCode != 401 || auth.Message != "Invalid API key" || auth.Code != "INVALID_API_KEY" || api.count() != 1 {
+		t.Errorf("%+v after %d requests", auth.APIError, api.count())
+	}
+}
+
 func TestHTTPErrorsBecomeTypedErrors(t *testing.T) {
 	cases := []struct {
 		status  int

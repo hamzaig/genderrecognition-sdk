@@ -19,7 +19,7 @@ public class ClientTests
     [Fact]
     public void Version_matches_the_assembly_and_the_user_agent()
     {
-        Assert.Equal("1.0.0", GenderRecognitionClient.Version);
+        Assert.Equal("1.1.0", GenderRecognitionClient.Version);
         string? built = typeof(GenderRecognitionClient).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         Assert.Equal(GenderRecognitionClient.Version, built);
         Assert.Equal("https://api.genderrecognition.com", GenderRecognitionClient.DefaultBaseUrl);
@@ -147,9 +147,42 @@ public class ClientTests
             Assert.Contains("apiKey: test-key", request.HeaderLines); // the header name as documented
             Assert.Equal("application/json", request.Header("Content-Type"));
             Assert.Equal("application/json", request.Header("Accept"));
-            Assert.Equal("genderrecognition-dotnet/1.0.0", request.Header("User-Agent"));
+            Assert.Equal("genderrecognition-dotnet/1.1.0", request.Header("User-Agent"));
             Assert.Equal("{\"firstName\":\"Alex\",\"lastName\":\"Valen\"}", request.Text);
         }
+    }
+
+    [Fact]
+    public async Task Account_sends_a_get_with_the_key_and_no_body_and_returns_the_credits_left()
+    {
+        using var api = new MockApi(Always("{\"success\":true,\"remainingRequests\":135}"));
+        using var client = api.Client();
+
+        AccountResult account = await client.AccountAsync();
+        Assert.True(account.Success);
+        Assert.Equal(135, account.RemainingRequests);
+
+        Recorded request = Assert.Single(api.Requests);
+        Assert.Equal("GET", request.Method);
+        Assert.Equal("/v1/account", request.Path);
+        Assert.Equal("test-key", request.Header("apiKey"));
+        Assert.Equal("genderrecognition-dotnet/1.1.0", request.Header("User-Agent"));
+        Assert.Null(request.Header("Content-Type"));
+        Assert.Null(request.Header("Content-Length"));
+        Assert.Empty(request.Body);
+    }
+
+    [Fact]
+    public async Task Account_with_an_invalid_key_throws_the_authentication_exception()
+    {
+        using var api = new MockApi((_, _) => new Reply(Status: 401, Json: "{\"error\":\"Invalid API key\",\"code\":\"INVALID_API_KEY\"}"));
+        using var client = api.Client();
+
+        var error = await Assert.ThrowsAsync<AuthenticationException>(() => client.AccountAsync());
+        Assert.Equal(401, error.StatusCode);
+        Assert.Equal("Invalid API key", error.Message);
+        Assert.Equal("INVALID_API_KEY", error.Code);
+        Assert.Single(api.Requests);
     }
 
     [Fact]
@@ -241,7 +274,7 @@ public class ClientTests
         Assert.Equal(path, request.Path);
         Assert.Equal("test-key", request.Header("apiKey"));
         Assert.Equal("application/json", request.Header("Accept"));
-        Assert.Equal("genderrecognition-dotnet/1.0.0", request.Header("User-Agent"));
+        Assert.Equal("genderrecognition-dotnet/1.1.0", request.Header("User-Agent"));
         Assert.Equal(request.Body.Length.ToString(), request.Header("Content-Length"));
         FormPart part = Assert.Single(Form.Parse(request));
         Assert.Equal("file", part.Name);

@@ -16,7 +16,7 @@ Add the package to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/hamzaig/genderrecognition-sdk.git", from: "1.0.0"),
+    .package(url: "https://github.com/hamzaig/genderrecognition-sdk.git", from: "1.1.0"),
 ],
 targets: [
     .target(name: "MyServer", dependencies: [
@@ -46,6 +46,7 @@ Every method returns a `Decodable` struct with the fields of the API's JSON resp
 
 | Method | What it returns | Credits used |
 | --- | --- | --- |
+| [`account()`](https://www.genderrecognition.com/docs/authentication) | `success`, `remainingRequests`; checks your API key | 0 |
 | [`genderByName(firstName:lastName:)`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence`; `lastName` is optional | 1 |
 | [`ageByName(firstName:lastName:)`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicityByName(firstName:lastName:)`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
@@ -63,6 +64,15 @@ Every method returns a `Decodable` struct with the fields of the API's JSON resp
 | [`processCsv(_:)`](https://www.genderrecognition.com/docs/name/csv-processing) and `processCsvText(_:)` | all four name estimates per row, as a typed result or CSV text | 1 per row |
 
 All methods are `async throws`. The client is `Sendable`, so one client can be shared between tasks.
+
+## Account
+
+Checks your API key and returns the credits left. Uses no credits.
+
+```swift
+let account = try await gvr.account()
+print(account.remainingRequests ?? 0, "credits left")
+```
 
 ## Voice and image files
 

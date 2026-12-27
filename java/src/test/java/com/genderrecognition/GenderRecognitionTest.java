@@ -107,7 +107,7 @@ class GenderRecognitionTest {
             assertEquals("test-key", request.header("apiKey"));
             assertEquals("application/json", request.header("Content-Type"));
             assertEquals("application/json", request.header("Accept"));
-            assertEquals("genderrecognition-java/1.0.0", request.header("User-Agent"));
+            assertEquals("genderrecognition-java/1.1.0", request.header("User-Agent"));
             assertEquals("{\"firstName\":\"Alex\",\"lastName\":\"Morgan\"}", request.text());
             assertTrue(gender.isSuccess());
             assertEquals("Alex Morgan", gender.getName());
@@ -136,6 +136,34 @@ class GenderRecognitionTest {
             assertEquals("/v1/voice-gender-recognition/api/language", api.last().path);
             assertEquals("English", language.getLanguage());
             assertEquals("{\"firstName\":\"Alex\",\"lastName\":\"Morgan\"}", api.last().text());
+        }
+    }
+
+    @Test
+    void accountSendsAGetWithTheKeyAndNoBodyAndReturnsTheCreditsLeft() throws Exception {
+        try (FakeApi api = new FakeApi((request, count) -> Reply.json("{\"success\":true,\"remainingRequests\":135}"))) {
+            AccountResult account = api.client().account();
+            assertTrue(account.isSuccess());
+            assertEquals(135, account.getRemainingRequests());
+            Request request = api.last();
+            assertEquals("GET", request.method);
+            assertEquals("/v1/account", request.path);
+            assertEquals("test-key", request.header("apiKey"));
+            assertEquals("genderrecognition-java/1.1.0", request.header("User-Agent"));
+            assertNull(request.header("Content-Type"));
+            assertEquals(0, request.body.length);
+        }
+    }
+
+    @Test
+    void accountWithAnInvalidKeyThrowsTheAuthenticationException() throws Exception {
+        try (FakeApi api = new FakeApi((request, count) -> Reply.json(401, "{\"error\":\"Invalid API key\",\"code\":\"INVALID_API_KEY\"}"))) {
+            GenderRecognition gvr = api.client();
+            AuthenticationException error = assertThrows(AuthenticationException.class, () -> gvr.account());
+            assertEquals(401, error.getStatus());
+            assertEquals("Invalid API key", error.getMessage());
+            assertEquals("INVALID_API_KEY", error.getCode());
+            assertEquals(1, api.requests.size());
         }
     }
 

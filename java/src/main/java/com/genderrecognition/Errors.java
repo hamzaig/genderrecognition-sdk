@@ -27,7 +27,7 @@ final class Errors {
         return new ApiException(status, message, info);
     }
 
-    // The API sends either { "error": "text" } or
+    // The API sends either { "error": "text", "code": "..." } (the code is not always there) or
     // { "error": { code, message, detailedMessage, details, suggested_action } }.
     private static String describe(int status, Object body, ApiException.ErrorInfo info) {
         String message = "Request failed with HTTP " + status;
@@ -50,6 +50,7 @@ final class Errors {
             } else if (top != null && !top.trim().isEmpty()) {
                 message = top;
             }
+            if (info.code == null) info.code = Json.string(fields, "code");
         } else if (body instanceof String) {
             String text = ((String) body).trim();
             if (!text.isEmpty() && text.length() <= 300 && !text.startsWith("<")) message = message + ": " + text;

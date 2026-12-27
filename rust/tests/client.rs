@@ -171,6 +171,45 @@ async fn name_endpoints_post_json_with_the_key_and_return_typed_results() {
 }
 
 #[tokio::test]
+async fn account_sends_a_get_without_a_body_and_returns_the_credits_left() {
+    let api =
+        MockApi::start(|_, _| Reply::json(json!({ "success": true, "remainingRequests": 135 })))
+            .await;
+    let result = client(&api).account().await.unwrap();
+    assert!(result.success);
+    assert_eq!(result.remaining_requests, Some(135));
+    assert_eq!(api.count(), 1);
+    let request = api.last();
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.path, "/v1/account");
+    assert_eq!(request.header("apikey"), KEY);
+    assert_eq!(request.header("accept"), "application/json");
+    assert_eq!(
+        request.header("user-agent"),
+        format!("genderrecognition-rust/{VERSION}")
+    );
+    assert!(!request.headers.contains_key("content-type"));
+    assert!(request.body.is_empty());
+}
+
+#[tokio::test]
+async fn account_with_a_bad_key_is_an_authentication_error() {
+    let api = MockApi::start(|_, _| {
+        Reply::json(json!({ "error": "Invalid API key", "code": "INVALID_API_KEY" })).status(401)
+    })
+    .await;
+    let error = client(&api).account().await.unwrap_err();
+    assert!(matches!(error, Error::Authentication(_)), "{error:?}");
+    assert_eq!(error.status(), Some(401));
+    assert_eq!(error.to_string(), "Invalid API key");
+    assert_eq!(
+        error.api().and_then(|e| e.code.as_deref()),
+        Some("INVALID_API_KEY")
+    );
+    assert_eq!(api.count(), 1);
+}
+
+#[tokio::test]
 async fn names_are_checked_before_any_request_is_sent() {
     let api = ok_api().await;
     let gvr = client(&api);

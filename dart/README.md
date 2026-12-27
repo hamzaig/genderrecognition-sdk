@@ -52,8 +52,16 @@ Every method returns a typed result. The API's JSON response is kept unchanged i
 | [`ageByImage(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections` with `age` | 5 |
 | [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few credits | 0 |
 | [`processCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row; `processCsvAsText(file)` returns the same as CSV text | 1 per row |
+| [`account()`](https://www.genderrecognition.com/docs/authentication) | `remainingRequests`; checks your API key | 0 |
 
 Result fields use Dart names: the API's `estimated_age_years` is `estimatedAgeYears`, `same_speaker` is `sameSpeaker`, and so on. `raw` keeps the API's own names.
+
+`account()` checks your API key and returns the credits left. Uses no credits.
+
+```dart
+final account = await gvr.account();
+print('${account.remainingRequests} credits left');
+```
 
 ## Voice and image files
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (2026-12-27)
+
+- `account()` checks the API key and returns the credits left (`remainingRequests`). It uses no credits.
+- Errors now carry the code that the API sends next to a text error, for example `INVALID_API_KEY` for a wrong key. It was empty before.
+
 ## 1.2.0 (2026-12-24)
 
 - A local MCP server comes with the package: `npx -y genderrecognition` gives a coding agent or a chat app 14 tools (names, voice, images, CSV) that can read files on your computer. It needs `GENDERRECOGNITION_API_KEY` and adds no dependencies. See "MCP server" in the README.

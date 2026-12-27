@@ -13,6 +13,11 @@ export interface ResultBase {
   [field: string]: unknown;
 }
 
+export interface AccountResult extends ResultBase {
+  /** Credits left on the key. */
+  remainingRequests: number;
+}
+
 export interface NameInput {
   /** Given name, for example "Alex". */
   firstName: string;

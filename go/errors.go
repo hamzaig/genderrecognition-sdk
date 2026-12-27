@@ -141,7 +141,8 @@ func errorFromResponse(status int, body any, header http.Header) error {
 	return e
 }
 
-// The API sends either { "error": "text" } or
+// The API sends either { "error": "text", "code": "…" } (the code is not always
+// there) or
 // { "error": { code, message, detailedMessage, details, suggested_action } }.
 func describeError(status int, body any) *APIError {
 	e := &APIError{StatusCode: status, Message: fmt.Sprintf("Request failed with HTTP %d", status)}
@@ -162,6 +163,9 @@ func describeError(status int, body any) *APIError {
 			e.SuggestedAction, _ = detail["suggested_action"].(string)
 		} else if text, ok := value["message"].(string); ok && strings.TrimSpace(text) != "" {
 			e.Message = text
+		}
+		if e.Code == "" {
+			e.Code, _ = value["code"].(string)
 		}
 	case string:
 		text := strings.TrimSpace(value)

@@ -47,6 +47,7 @@ Every method takes a `context.Context` first and returns a typed result. The fie
 
 | Method | What it returns | Credits used |
 | --- | --- | --- |
+| [`Account(ctx)`](https://www.genderrecognition.com/docs/authentication) | `RemainingRequests`, the credits left on the key | 0 |
 | [`GenderByName(ctx, name)`](https://www.genderrecognition.com/docs/name/gender-by-name) | `Gender`, `Confidence`; `LastName` is optional | 1 |
 | [`AgeByName(ctx, name)`](https://www.genderrecognition.com/docs/name/age-by-name) | `Age`, `Confidence` | 1 |
 | [`EthnicityByName(ctx, name)`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `Ethnicity`, `Confidence` | 1 |
@@ -63,6 +64,16 @@ Every method takes a `context.Context` first and returns a typed result. The fie
 | [`ValidateCSV(ctx, file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; an error if the key has too few credits | 0 |
 | [`ProcessCSV(ctx, file)`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row | 1 per row |
 | [`ProcessCSVText(ctx, file)`](https://www.genderrecognition.com/docs/name/csv-processing) | the same result as CSV text | 1 per row |
+
+`Account` checks your API key and returns the credits left. Uses no credits.
+
+```go
+account, err := client.Account(context.Background())
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(*account.RemainingRequests) // e.g. 135
+```
 
 ## Voice and image files
 

@@ -16,6 +16,8 @@ pub(crate) struct Core {
 }
 
 pub(crate) enum Body {
+    /// No body: the request is a GET.
+    Empty,
     Json(Value),
     Form {
         files: Vec<(&'static str, Upload)>,
@@ -75,11 +77,12 @@ pub(crate) async fn send(
 
     let mut attempt: u32 = 0;
     loop {
-        let request = core.http.post(&url).headers(headers.clone());
         let request = match body {
-            Body::Json(json) => request.body(json.to_string()),
-            Body::Form { files, fields } => request.multipart(form(files, fields)?),
+            Body::Empty => core.http.get(&url),
+            Body::Json(json) => core.http.post(&url).body(json.to_string()),
+            Body::Form { files, fields } => core.http.post(&url).multipart(form(files, fields)?),
         };
+        let request = request.headers(headers.clone());
         let outcome = tokio::time::timeout(timeout, async {
             let response = request.send().await?;
             let status = response.status().as_u16();

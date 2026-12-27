@@ -75,7 +75,7 @@ module GenderRecognition
       klass.new(status, message, **init)
     end
 
-    # The API sends either { "error": "text" } or
+    # The API sends either { "error": "text", "code": "..." } (the code is not always there) or
     # { "error": { code, message, detailedMessage, details, suggested_action } }.
     def describe(status, body)
       message = "Request failed with HTTP #{status}"
@@ -96,6 +96,7 @@ module GenderRecognition
         elsif top.is_a?(String) && !top.strip.empty?
           message = top
         end
+        init[:code] ||= body["code"] if body["code"].is_a?(String)
       elsif body.is_a?(String)
         text = body.strip
         message = "#{message}: #{text}" if !text.empty? && text.length <= 300 && !text.start_with?("<")

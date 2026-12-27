@@ -6,7 +6,7 @@ The official PHP client for the [GenderRecognition.com API](https://www.genderre
 - **Voice:** gender, age, emotion, deepfake detection, audio quality and speaker verification.
 - **Photos:** gender and age.
 
-The package has no Composer dependencies: it uses PHP's `curl` and `json` extensions. It needs PHP 8.2 or later, the oldest version PHP still supports.
+The package has no Composer dependencies: it uses PHP's `curl` and `json` extensions. It needs PHP 8.3 or later, the oldest version PHP still supports.
 
 ```sh
 composer require genderrecognition/genderrecognition
@@ -50,8 +50,15 @@ Every method returns the API's JSON response as an array, unchanged, so the resp
 | [`ageByImage($file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections` with `age` | 5 |
 | [`validateCsv($file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few credits | 0 |
 | [`processCsv($file, responseFormat: 'json')`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row, as an array or CSV text | 1 per row |
+| [`account()`](https://www.genderrecognition.com/docs/authentication) | `remainingRequests`; checks your API key | 0 |
 
 Most responses also have `success` and `remainingRequests`, the balance left on the key. Scores such as `confidence` and `probability` are on a scale of 0 to 100.
+
+`account()` checks your API key and returns the credits left. Uses no credits.
+
+```php
+echo $gvr->account()['remainingRequests'], " credits left\n";
+```
 
 ## Voice and image files
 

@@ -803,6 +803,51 @@ void main() {
     });
   });
 
+  group('account', () {
+    test('is a GET with the key and no body', () async {
+      await withApi(
+        (_, __) =>
+            const Reply(json: {'success': true, 'remainingRequests': 135}),
+        (gvr, api) async {
+          final result = await gvr.account();
+          expect(result.success, isTrue);
+          expect(result.remainingRequests, 135);
+
+          final request = api.requests.single;
+          expect(request.method, 'GET');
+          expect(request.path, '/v1/account');
+          expect(request.headers['apikey'], key);
+          expect(
+            request.headers['user-agent'],
+            'genderrecognition-dart/$version',
+          );
+          expect(request.body, isEmpty);
+          expect(request.headers, isNot(contains('content-type')));
+        },
+        headers: {'content-type': 'text/plain'},
+      );
+    });
+
+    test('a bad key is an AuthenticationException', () async {
+      await withApi(
+        (_, __) => const Reply(
+          status: 401,
+          json: {'error': 'Invalid API key', 'code': 'INVALID_API_KEY'},
+        ),
+        (gvr, api) async {
+          await expectLater(
+            gvr.account(),
+            throwsA(isA<AuthenticationException>()
+                .having((e) => e.status, 'status', 401)
+                .having((e) => e.code, 'code', 'INVALID_API_KEY')
+                .having((e) => e.message, 'message', 'Invalid API key')),
+          );
+          expect(api.requests, hasLength(1));
+        },
+      );
+    });
+  });
+
   group('retries and timeouts', () {
     test('retries 503 and 429, honouring Retry-After, then succeeds', () async {
       await withApi(

@@ -74,14 +74,15 @@ final class Core
     }
 
     /**
-     * Sends one POST request and returns the decoded JSON, or the text when `$asText` is set.
+     * Sends one request and returns the decoded JSON, or the text when `$asText` is set.
+     * It is a POST of `$body`, or a GET when `$body` is `null`.
      *
      * @return ($asText is true ? string : array<mixed>)
      */
     public function send(
         string $path,
-        string $body,
-        string $contentType,
+        ?string $body,
+        ?string $contentType,
         ?float $timeout = null,
         ?int $maxRetries = null,
         bool $asText = false,
@@ -99,7 +100,11 @@ final class Core
             $headers[strtolower($name)] = "{$name}: {$value}";
         }
         $headers['apikey'] = "apiKey: {$this->apiKey}";
-        $headers['content-type'] = "Content-Type: {$contentType}";
+        if ($body === null) {
+            unset($headers['content-type']); // a GET has no body to describe
+        } else {
+            $headers['content-type'] = "Content-Type: {$contentType}";
+        }
         // Send the body at once: no "Expect: 100-continue" round trip for large uploads.
         $headers['expect'] = 'Expect:';
 
@@ -109,8 +114,6 @@ final class Core
             curl_reset($handle);
             curl_setopt_array($handle, [
                 CURLOPT_URL => $this->baseUrl . $path,
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => $body,
                 CURLOPT_HTTPHEADER => array_values($headers),
                 CURLOPT_RETURNTRANSFER => true,
                 // Redirects are not followed: a redirected POST would be resent as a GET without its body.
@@ -129,6 +132,9 @@ final class Core
                     return strlen($line);
                 },
             ]);
+            if ($body !== null) {
+                curl_setopt_array($handle, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body]);
+            }
 
             $text = curl_exec($handle);
             if (!is_string($text)) {

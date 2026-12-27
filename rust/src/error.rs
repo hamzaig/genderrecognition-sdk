@@ -187,7 +187,8 @@ pub(crate) fn plain_api_error(
     }))
 }
 
-// The API sends either { "error": "text" } or
+// The API sends either { "error": "text", "code": "..." } (the code is not always
+// there) or
 // { "error": { code, message, detailedMessage, details, suggested_action } }.
 fn describe(status: u16, body: &Value) -> ApiError {
     let mut out = ApiError {
@@ -202,26 +203,34 @@ fn describe(status: u16, body: &Value) -> ApiError {
     };
     let text = |value: Option<&Value>| value.and_then(Value::as_str).map(str::to_owned);
     match body {
-        Value::Object(map) => match map.get("error") {
-            Some(Value::String(error)) if !error.trim().is_empty() => out.message = error.clone(),
-            Some(Value::Object(detail)) => {
-                let code = text(detail.get("code"));
-                if let Some(message) = text(detail.get("message")).filter(|m| !m.is_empty()) {
-                    out.message = message;
-                } else if let Some(code) = code.clone().filter(|c| !c.is_empty()) {
-                    out.message = code;
+        Value::Object(map) => {
+            match map.get("error") {
+                Some(Value::String(error)) if !error.trim().is_empty() => {
+                    out.message = error.clone()
                 }
-                out.code = code;
-                out.detailed_message = text(detail.get("detailedMessage"));
-                out.details = detail.get("details").and_then(Value::as_object).cloned();
-                out.suggested_action = text(detail.get("suggested_action"));
-            }
-            _ => {
-                if let Some(message) = text(map.get("message")).filter(|m| !m.trim().is_empty()) {
-                    out.message = message;
+                Some(Value::Object(detail)) => {
+                    let code = text(detail.get("code"));
+                    if let Some(message) = text(detail.get("message")).filter(|m| !m.is_empty()) {
+                        out.message = message;
+                    } else if let Some(code) = code.clone().filter(|c| !c.is_empty()) {
+                        out.message = code;
+                    }
+                    out.code = code;
+                    out.detailed_message = text(detail.get("detailedMessage"));
+                    out.details = detail.get("details").and_then(Value::as_object).cloned();
+                    out.suggested_action = text(detail.get("suggested_action"));
+                }
+                _ => {
+                    if let Some(message) = text(map.get("message")).filter(|m| !m.trim().is_empty())
+                    {
+                        out.message = message;
+                    }
                 }
             }
-        },
+            if out.code.is_none() {
+                out.code = text(map.get("code"));
+            }
+        }
         Value::String(raw) => {
             let raw = raw.trim();
             if !raw.is_empty() && raw.chars().count() <= 300 && !raw.starts_with('<') {

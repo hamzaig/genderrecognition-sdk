@@ -9,6 +9,8 @@ import FoundationNetworking
 private let retryStatuses: Set<Int> = [408, 429, 500, 502, 503, 504]
 
 enum RequestBody {
+    /// No body: the request is a GET.
+    case empty
     case json(Data)
     case form(Data, contentType: String)
 }
@@ -66,6 +68,8 @@ struct Core: Sendable {
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         request.setValue(apiKey, forHTTPHeaderField: "apiKey")
         switch body {
+        case .empty:
+            request.httpMethod = "GET"
         case .json(let data):
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = data

@@ -2,6 +2,7 @@ import { checkRetries, checkTimeout, send, type Core, type FetchFunction, type R
 import { GenderRecognitionError } from "./errors.js";
 import { isFileObject, toUpload, type FileInput, type FileObject, type UploadKind } from "./files.js";
 import type {
+  AccountResult,
   AgeByImageResult,
   AgeByNameResult,
   AudioQualityResult,
@@ -211,6 +212,13 @@ export class GenderRecognition {
     const parts = [{ field: "file", input: named(file, options.filename), kind: "csv" as const }];
     const request = { signal: options.signal, timeout: options.timeout, maxRetries: options.maxRetries ?? 0 };
     return this.#upload("/v1/voice-gender-recognition/api/csv", parts, request, format === "csv" ? { responseFormat: "csv" } : {}, format === "csv" ? "text" : "json");
+  }
+
+  // Account --------------------------------------------------------------------
+
+  /** Checks your API key and returns the credits left. Uses no credits. */
+  async account(options?: RequestOptions): Promise<AccountResult> {
+    return send(this.#core, "/v1/account", null, options) as Promise<AccountResult>;
   }
 
   // Helpers --------------------------------------------------------------------

@@ -105,7 +105,7 @@ final class ClientTest extends TestCase
 
     public function testVersionMatchesTheChangelogAndTheUserAgent(): void
     {
-        self::assertSame('1.0.0', GenderRecognition::VERSION);
+        self::assertSame('1.1.0', GenderRecognition::VERSION);
         self::assertStringContainsString('## ' . GenderRecognition::VERSION . ' ', (string) file_get_contents(__DIR__ . '/../CHANGELOG.md'));
         self::assertSame('genderrecognition-php/' . GenderRecognition::VERSION, Core::USER_AGENT);
     }
@@ -222,7 +222,7 @@ final class ClientTest extends TestCase
         self::assertSame(self::KEY, $request['headers']['apikey']);
         self::assertSame('application/json', $request['headers']['content-type']);
         self::assertSame('application/json', $request['headers']['accept']);
-        self::assertSame('genderrecognition-php/1.0.0', $request['headers']['user-agent']);
+        self::assertSame('genderrecognition-php/1.1.0', $request['headers']['user-agent']);
         self::assertSame('{"firstName":"Alex","lastName":"Valen"}', $request['body']);
         self::assertSame((string) strlen($request['body']), $request['headers']['content-length']);
         self::assertArrayNotHasKey('expect', $request['headers']);
@@ -320,7 +320,7 @@ final class ClientTest extends TestCase
         self::assertSame($path, $request['path']);
         self::assertSame(self::KEY, $request['headers']['apikey']);
         self::assertSame('application/json', $request['headers']['accept']);
-        self::assertSame('genderrecognition-php/1.0.0', $request['headers']['user-agent']);
+        self::assertSame('genderrecognition-php/1.1.0', $request['headers']['user-agent']);
         self::assertSame((string) strlen($request['body']), $request['headers']['content-length']);
         self::assertArrayNotHasKey('expect', $request['headers']);
 
@@ -666,6 +666,40 @@ final class ClientTest extends TestCase
         self::assertSame(APIError::class, $error::class);
         self::assertSame(308, $error->status);
         self::assertSame('The API redirected to https://elsewhere.example/v1. Check baseUrl.', $error->getMessage());
+        self::assertCount(1, self::$api->requests());
+    }
+
+    // Account --------------------------------------------------------------------
+
+    public function testAccountIsAGetWithTheKeyAndNoBody(): void
+    {
+        $account = ['success' => true, 'remainingRequests' => 135];
+        self::$api->plan([['json' => $account]]);
+
+        $result = $this->client(headers: ['content-type' => 'text/plain'])->account();
+
+        self::assertSame($account, $result);
+        self::assertCount(1, self::$api->requests());
+        $request = self::$api->last();
+        self::assertSame('GET', $request['method']);
+        self::assertSame('/v1/account', $request['path']);
+        self::assertSame(self::KEY, $request['headers']['apikey']);
+        self::assertSame('genderrecognition-php/1.1.0', $request['headers']['user-agent']);
+        self::assertSame('', $request['body']);
+        self::assertArrayNotHasKey('content-type', $request['headers']);
+        self::assertArrayNotHasKey('content-length', $request['headers']);
+    }
+
+    public function testAccountWithABadKeyIsAnAuthenticationError(): void
+    {
+        self::$api->plan([['status' => 401, 'json' => ['error' => 'Invalid API key', 'code' => 'INVALID_API_KEY']]]);
+
+        $error = $this->thrownBy(fn () => $this->client()->account());
+
+        self::assertSame(AuthenticationError::class, $error::class);
+        self::assertSame(401, $error->status);
+        self::assertSame('INVALID_API_KEY', $error->errorCode);
+        self::assertSame('Invalid API key', $error->getMessage());
         self::assertCount(1, self::$api->requests());
     }
 

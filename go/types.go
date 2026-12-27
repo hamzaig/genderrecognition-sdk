@@ -28,6 +28,12 @@ type Name struct {
 	LastName string
 }
 
+// AccountResult is the answer of Account. RemainingRequests is the credits
+// left on the key.
+type AccountResult struct {
+	ResultBase
+}
+
 // GenderByNameResult is the answer of GenderByName.
 type GenderByNameResult struct {
 	ResultBase

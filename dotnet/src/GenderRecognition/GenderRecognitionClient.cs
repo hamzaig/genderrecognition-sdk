@@ -316,6 +316,21 @@ namespace GenderRecognition
             return response.Text;
         }
 
+        // Account ----------------------------------------------------------------
+
+        /// <summary>Checks your API key and returns the credits left. Uses no credits.</summary>
+        /// <param name="options">Timeout and retries for this call.</param>
+        /// <param name="cancellationToken">Cancels the call.</param>
+        /// <exception cref="AuthenticationException">The key is not valid.</exception>
+        public async Task<AccountResult> AccountAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            CheckOptions(options);
+            ApiResponse response = await _transport
+                .SendAsync("/v1/account", null, null, false, options?.Timeout, options?.MaxRetries, cancellationToken)
+                .ConfigureAwait(false);
+            return Parse<AccountResult>(response);
+        }
+
         // Helpers ----------------------------------------------------------------
 
         private readonly struct Part

@@ -25,6 +25,11 @@ namespace GenderRecognition
         public IDictionary<string, JsonElement>? AdditionalFields { get; init; }
     }
 
+    /// <summary>Result of the account check: <see cref="ApiResult.RemainingRequests"/> is the credits left on the key.</summary>
+    public sealed class AccountResult : ApiResult
+    {
+    }
+
     /// <summary>Result of gender by name. An estimate, not a fact about a person.</summary>
     public sealed class GenderByNameResult : ApiResult
     {

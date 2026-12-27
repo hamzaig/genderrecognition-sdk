@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
  */
 public final class GenderRecognition {
     /** The version of this library. */
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
     /** The API address used when none is given. */
     public static final String DEFAULT_BASE_URL = "https://api.genderrecognition.com";
     /** Environment variable read when no API key is given. */
@@ -967,6 +967,29 @@ public final class GenderRecognition {
      */
     public String processCsvAsText(FileInput file, RequestOptions options) {
         return (String) csv(file, options, true);
+    }
+
+    // Account --------------------------------------------------------------------
+
+    /**
+     * Checks your API key and returns the credits left. Uses no credits.
+     *
+     * @return the credits left
+     * @throws AuthenticationException when the key is not valid
+     */
+    public AccountResult account() {
+        return account(null);
+    }
+
+    /**
+     * Checks your API key and returns the credits left. Uses no credits.
+     *
+     * @param options settings for this call, or {@code null}
+     * @return the credits left
+     * @throws AuthenticationException when the key is not valid
+     */
+    public AccountResult account(RequestOptions options) {
+        return new AccountResult(Json.map(transport.send("/v1/account", null, options, null, false)));
     }
 
     // Helpers --------------------------------------------------------------------

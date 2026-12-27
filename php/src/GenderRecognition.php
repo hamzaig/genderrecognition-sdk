@@ -32,7 +32,7 @@ use GenderRecognition\Internal\Files;
 final class GenderRecognition
 {
     /** Version of this package. */
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     public const DEFAULT_BASE_URL = 'https://api.genderrecognition.com';
 
@@ -469,6 +469,22 @@ final class GenderRecognition
             $asText ? ['responseFormat' => 'csv'] : [],
             $asText,
         );
+    }
+
+    // Account --------------------------------------------------------------------
+
+    /**
+     * Checks your API key and returns the credits left. Uses no credits.
+     *
+     * @return array{
+     *     success: bool,
+     *     remainingRequests: int,
+     *     ...
+     * } `remainingRequests` is the number of credits left on the key.
+     */
+    public function account(?float $timeout = null, ?int $maxRetries = null): array
+    {
+        return $this->core->send('/v1/account', null, null, $timeout, $maxRetries);
     }
 
     // Helpers --------------------------------------------------------------------

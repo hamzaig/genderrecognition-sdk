@@ -209,7 +209,8 @@ ApiException errorFromResponse(
   Map<String, dynamic>? details;
   String? suggestedAction;
 
-  // The API sends either {"error": "text"} or
+  // The API sends either {"error": "text", "code": "…"} (the code is not
+  // always there) or
   // {"error": {code, message, detailedMessage, details, suggested_action}}.
   if (body is Map) {
     final error = body['error'];
@@ -236,6 +237,8 @@ ApiException errorFromResponse(
     } else if (topMessage is String && topMessage.trim().isNotEmpty) {
       message = topMessage;
     }
+    final topCode = body['code'];
+    if (code == null && topCode is String) code = topCode;
   } else if (body is String) {
     final text = body.trim();
     if (text.isNotEmpty && text.length <= 300 && !text.startsWith('<')) {

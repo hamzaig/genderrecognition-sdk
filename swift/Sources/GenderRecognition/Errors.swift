@@ -118,7 +118,8 @@ func errorFromResponse(status: Int, body: JSONValue, headers: [String: String]) 
     var details: [String: JSONValue]?
     var suggestedAction: String?
 
-    // The API sends either { "error": "text" } or
+    // The API sends either { "error": "text", "code": "..." } (the code is not
+    // always there) or
     // { "error": { code, message, detailedMessage, details, suggested_action } }.
     switch body {
     case .object(let object):
@@ -137,6 +138,7 @@ func errorFromResponse(status: Int, body: JSONValue, headers: [String: String]) 
         } else if let text = object["message"]?.stringValue, !text.trimmed.isEmpty {
             message = text
         }
+        code = code ?? object["code"]?.stringValue
     case .string(let raw):
         let text = raw.trimmed
         if !text.isEmpty, text.count <= 300, !text.hasPrefix("<") { message = "\(message): \(text)" }

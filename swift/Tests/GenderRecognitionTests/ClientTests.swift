@@ -72,6 +72,36 @@ final class ClientTests: XCTestCase {
         XCTAssertEqual(StubAPI.requests[0].path, "/prefix/v1/voice-gender-recognition/api/name")
     }
 
+    // MARK: Account
+
+    func testAccountSendsAGetWithoutABodyAndReadsTheResult() async throws {
+        StubAPI.reset { _, _ in .json(#"{"success":true,"remainingRequests":135}"#) }
+        let result = try await makeClient().account()
+        XCTAssertEqual(result.success, true)
+        XCTAssertEqual(result.remainingRequests, 135)
+
+        XCTAssertEqual(StubAPI.requests.count, 1)
+        let request = StubAPI.requests[0]
+        XCTAssertEqual(request.method, "GET")
+        XCTAssertEqual(request.path, "/v1/account")
+        XCTAssertEqual(request.headers["apikey"], testKey)
+        XCTAssertEqual(request.headers["accept"], "application/json")
+        XCTAssertEqual(request.headers["user-agent"], "genderrecognition-swift/\(genderRecognitionSDKVersion)")
+        XCTAssertNil(request.headers["content-type"])
+        XCTAssertTrue(request.body.isEmpty)
+    }
+
+    func testAccountWithABadKeyIsAnAuthenticationError() async throws {
+        StubAPI.reset { _, _ in .json(#"{"error":"Invalid API key","code":"INVALID_API_KEY"}"#, status: 401) }
+        let client = try makeClient()
+        let error = await failure { _ = try await client.account() }
+        guard case .authentication(let response) = error else { return XCTFail("\(String(describing: error))") }
+        XCTAssertEqual(response.status, 401)
+        XCTAssertEqual(response.message, "Invalid API key")
+        XCTAssertEqual(response.code, "INVALID_API_KEY")
+        XCTAssertEqual(StubAPI.requests.count, 1)
+    }
+
     // MARK: Names
 
     func testGenderByNameSendsTheRequestAndReadsTheResult() async throws {
@@ -752,6 +782,6 @@ final class ClientTests: XCTestCase {
     }
 
     func testTheVersion() {
-        XCTAssertEqual(genderRecognitionSDKVersion, "1.0.0")
+        XCTAssertEqual(genderRecognitionSDKVersion, "1.1.0")
     }
 }

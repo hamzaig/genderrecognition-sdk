@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-27)
+
+- `account()` checks the API key and returns the credits left (`remainingRequests`). It uses no credits.
+- Errors now carry the code that the API sends next to a text error, for example `INVALID_API_KEY` for a wrong key. It was empty before.
+- PHP 8.3 or later is now required: security support for PHP 8.2 ends on 2026-12-31.
+
 ## 1.0.0 (2026-12-25)
 
 First release.

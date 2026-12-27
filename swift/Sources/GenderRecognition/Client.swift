@@ -66,6 +66,13 @@ public final class GenderRecognitionClient: Sendable {
         core.session.finishTasksAndInvalidate()
     }
 
+    // MARK: Account
+
+    /// Checks your API key and returns the credits left. Uses no credits.
+    public func account(options: RequestOptions = .init()) async throws -> AccountResult {
+        try decode(try await core.send(path: "/v1/account", body: .empty, options: options))
+    }
+
     // MARK: Names
 
     /// Gender most often associated with a name. `lastName` is optional here (the other name

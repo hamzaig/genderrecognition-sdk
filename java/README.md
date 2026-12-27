@@ -14,14 +14,14 @@ Maven:
 <dependency>
   <groupId>com.genderrecognition</groupId>
   <artifactId>genderrecognition</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("com.genderrecognition:genderrecognition:1.0.0")
+implementation("com.genderrecognition:genderrecognition:1.1.0")
 ```
 
 ## Quick start
@@ -69,6 +69,14 @@ Every method returns an immutable result object with a getter per field of the A
 | [`ageByImage(file)`](https://www.genderrecognition.com/docs/image/age-by-image) | `detections` with `age` | 5 |
 | [`validateCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few credits | 0 |
 | [`processCsv(file)`](https://www.genderrecognition.com/docs/name/csv-processing), `processCsvAsText(file)` | all four name estimates per row, as a result object or as CSV text | 1 per row |
+| [`account()`](https://www.genderrecognition.com/docs/authentication) | `remainingRequests`, the credits left on the key | 0 |
+
+`account()` checks your API key and returns the credits left. Uses no credits.
+
+```java
+AccountResult account = gvr.account();
+System.out.println(account.getRemainingRequests() + " credits left");
+```
 
 ## Voice and image files
 

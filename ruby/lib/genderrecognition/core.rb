@@ -40,6 +40,7 @@ module GenderRecognition
       "#<#{self.class.name} base_url=#{@base_url.inspect}>"
     end
 
+    # Posts the body. A nil body sends a GET without a body or content type.
     def send_request(path, body, content_type, accept: "application/json", as_text: false, timeout: nil, max_retries: nil)
       timeout ||= @timeout
       max_retries ||= @max_retries
@@ -49,7 +50,11 @@ module GenderRecognition
       headers = { "accept" => accept, "user-agent" => USER_AGENT }
       @headers.each { |name, value| headers[name.to_s.downcase] = value.to_s }
       headers["apikey"] = @api_key
-      headers["content-type"] = content_type
+      if body.nil?
+        headers.delete("content-type")
+      else
+        headers["content-type"] = content_type
+      end
 
       attempt = 0
       loop do
@@ -159,7 +164,7 @@ module GenderRecognition
       http.open_timeout = timeout
       http.read_timeout = timeout
       http.write_timeout = timeout
-      request = Net::HTTP::Post.new(uri.request_uri)
+      request = (body.nil? ? Net::HTTP::Get : Net::HTTP::Post).new(uri.request_uri)
       headers.each { |name, value| request[name] = value }
       request.body = body
       http.start do |connection|

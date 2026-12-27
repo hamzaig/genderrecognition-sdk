@@ -13,6 +13,20 @@ pub enum VoiceModel {
     V3,
 }
 
+/// Result of [`Client::account`](crate::Client::account).
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[serde(default)]
+pub struct AccountResult {
+    /// Whether the API processed the request.
+    pub success: bool,
+    /// Credits left on the key.
+    #[serde(rename = "remainingRequests")]
+    pub remaining_requests: Option<i64>,
+    /// Fields the API sent that this version does not know.
+    #[serde(flatten)]
+    pub extra: Map<String, Value>,
+}
+
 /// Result of [`Client::gender_by_name`](crate::Client::gender_by_name).
 ///
 /// As in every result here, a field the API leaves out takes its default

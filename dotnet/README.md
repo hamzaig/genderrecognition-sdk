@@ -51,6 +51,14 @@ Every method is asynchronous and also takes an optional `RequestOptions` and `Ca
 | [`ValidateCsvAsync(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; throws if the key has too few credits | 0 |
 | [`ProcessCsvAsync(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row | 1 per row |
 | [`ProcessCsvAsTextAsync(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | the same results as CSV text | 1 per row |
+| [`AccountAsync()`](https://www.genderrecognition.com/docs/authentication) | `RemainingRequests`, the credits left on the key | 0 |
+
+`AccountAsync()` checks your API key and returns the credits left. Uses no credits.
+
+```csharp
+AccountResult account = await client.AccountAsync();
+Console.WriteLine($"{account.RemainingRequests} credits left");
+```
 
 ## Voice and image files
 

@@ -4,6 +4,13 @@ import Foundation
 // add fields over time. Unknown fields are ignored. Property names follow Swift style; the API's
 // own field name is noted where it differs.
 
+/// The state of your API key.
+public struct AccountResult: Decodable, Sendable {
+    public let success: Bool?
+    /// Credits left on the key.
+    public let remainingRequests: Int?
+}
+
 /// Gender most often associated with a name.
 public struct GenderByNameResult: Decodable, Sendable {
     public let success: Bool?

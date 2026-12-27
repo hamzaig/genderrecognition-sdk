@@ -62,6 +62,13 @@ abstract class ApiResult {
   String toString() => raw.toString();
 }
 
+/// The answer from `account()`: [remainingRequests] is the number of credits
+/// left on the key.
+class AccountResult extends ApiResult {
+  /// Reads the API's JSON. Unknown fields are ignored.
+  AccountResult.fromJson(super.json);
+}
+
 /// The estimate from `genderByName()`.
 class GenderByNameResult extends ApiResult {
   /// Reads the API's JSON. Unknown fields are ignored.

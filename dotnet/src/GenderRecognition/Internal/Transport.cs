@@ -29,7 +29,7 @@ namespace GenderRecognition.Internal
     /// <summary>Sends API requests, retrying where that can help.</summary>
     internal sealed class Transport
     {
-        internal const string Version = "1.0.0";
+        internal const string Version = "1.1.0";
         internal const string UserAgent = "genderrecognition-dotnet/" + Version;
 
         // The same upper limit as the JavaScript client (about 24.8 days).
@@ -82,8 +82,8 @@ namespace GenderRecognition.Internal
 
         internal async Task<ApiResponse> SendAsync(
             string path,
-            byte[] body,
-            string contentType,
+            byte[]? body,
+            string? contentType,
             bool asText,
             TimeSpan? requestTimeout,
             int? requestRetries,
@@ -167,14 +167,18 @@ namespace GenderRecognition.Internal
             }
         }
 
-        private HttpRequestMessage NewRequest(string path, byte[] body, string contentType, string accept)
+        // A null body is sent as a GET, with no content and no Content-Type.
+        private HttpRequestMessage NewRequest(string path, byte[]? body, string? contentType, string accept)
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, _baseUrl + path);
+            var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, _baseUrl + path);
             try
             {
-                var content = new ByteArrayContent(body);
-                request.Content = content;
-                Add(content.Headers, "Content-Type", contentType);
+                if (body != null)
+                {
+                    var content = new ByteArrayContent(body);
+                    request.Content = content;
+                    Add(content.Headers, "Content-Type", contentType!);
+                }
                 Add(request.Headers, "Accept", accept);
                 Add(request.Headers, "User-Agent", UserAgent);
                 // Extra headers may replace Accept and User-Agent, but never the key or the content type.

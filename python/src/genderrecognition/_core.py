@@ -57,8 +57,8 @@ class Core:
     def send(
         self,
         path: str,
-        body: bytes,
-        content_type: str,
+        body: Optional[bytes],
+        content_type: Optional[str],
         *,
         accept: str = "application/json",
         as_text: bool = False,
@@ -72,13 +72,15 @@ class Core:
         # that differs only in case: extra headers may replace Accept and
         # User-Agent, but never Content-Type or the key.
         headers = {"Accept": accept, "User-Agent": USER_AGENT}
-        headers.update((key, value) for key, value in self.headers.items() if key.lower() != "apikey")
-        headers["Content-Type"] = content_type
+        headers.update((key, value) for key, value in self.headers.items() if key.lower() not in ("apikey", "content-type"))
+        # No body means a GET, which has no Content-Type.
+        if content_type is not None:
+            headers["Content-Type"] = content_type
         headers["apiKey"] = self.api_key
 
         attempt = 0
         while True:
-            request = urllib.request.Request(url, data=body, headers=headers, method="POST")
+            request = urllib.request.Request(url, data=body, headers=headers, method="GET" if body is None else "POST")
             try:
                 with self._opener.open(request, timeout=timeout) as response:
                     status = response.status

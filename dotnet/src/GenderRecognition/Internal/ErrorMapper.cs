@@ -16,7 +16,7 @@ namespace GenderRecognition.Internal
             string? suggestedAction = null;
             IReadOnlyDictionary<string, JsonElement>? details = null;
 
-            // The API sends either { "error": "text" } or
+            // The API sends either { "error": "text", "code": "..." } (the code is not always there) or
             // { "error": { code, message, detailedMessage, details, suggested_action } }.
             if (json.HasValue && json.Value.ValueKind == JsonValueKind.Object)
             {
@@ -50,6 +50,7 @@ namespace GenderRecognition.Internal
                     string? topMessage = Property(body, "message");
                     if (topMessage != null && topMessage.Trim().Length > 0) message = topMessage;
                 }
+                code ??= Property(body, "code");
             }
             else if (!json.HasValue || json.Value.ValueKind == JsonValueKind.String)
             {

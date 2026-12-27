@@ -16,6 +16,12 @@ class _Result(_Common):
     success: bool
 
 
+class AccountResult(TypedDict):
+    success: bool
+    #: Credits left on the key.
+    remainingRequests: int
+
+
 class GenderByNameResult(_Result):
     name: str
     #: For example "Male", "Female" or "Unisex".

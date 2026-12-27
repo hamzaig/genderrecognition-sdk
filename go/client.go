@@ -200,6 +200,15 @@ func WithVoiceModel(model VoiceModel) RequestOption {
 	return func(c *requestConfig) { c.model = model }
 }
 
+// Account --------------------------------------------------------------------
+
+// Account checks your API key and returns the credits left
+// (RemainingRequests). Uses no credits.
+func (c *Client) Account(ctx context.Context, options ...RequestOption) (*AccountResult, error) {
+	// The zero payload sends a GET without a body.
+	return decode[AccountResult](c.sendWith(ctx, "/v1/account", payload{}, "application/json", configOf(options)))
+}
+
 // Names ----------------------------------------------------------------------
 
 // GenderByName estimates the gender most often associated with a name.

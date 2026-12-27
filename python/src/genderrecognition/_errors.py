@@ -97,7 +97,7 @@ def error_from_response(status: int, body: Any, headers: Optional[Mapping[str, s
     return APIError(status, message, **kwargs)
 
 
-# The API sends either {"error": "text"} or
+# The API sends either {"error": "text", "code": "..."} (the code is not always there) or
 # {"error": {"code", "message", "detailedMessage", "details", "suggested_action"}}.
 def _describe(status: int, body: Any) -> Tuple[str, Dict[str, Any]]:
     message = f"Request failed with HTTP {status}"
@@ -121,6 +121,8 @@ def _describe(status: int, body: Any) -> Tuple[str, Dict[str, Any]]:
                 extra["suggested_action"] = error["suggested_action"]
         elif isinstance(body.get("message"), str) and body["message"].strip():
             message = body["message"]
+        if "code" not in extra and isinstance(body.get("code"), str):
+            extra["code"] = body["code"]
     elif isinstance(body, str):
         text = body.strip()
         if text and len(text) <= 300 and not text.startswith("<"):

@@ -36,6 +36,7 @@ Every method returns a struct with the fields of the API's JSON response, so the
 
 | Method | What it returns | Credits used |
 | --- | --- | --- |
+| [`account()`](https://www.genderrecognition.com/docs/authentication) | `success`, `remaining_requests`; checks your API key | 0 |
 | [`gender_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/gender-by-name) | `gender`, `confidence`; `last_name` is optional | 1 |
 | [`age_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/age-by-name) | `age`, `confidence` | 1 |
 | [`ethnicity_by_name(first_name, last_name)`](https://www.genderrecognition.com/docs/name/ethnicity-by-name) | `ethnicity`, `confidence` | 1 |
@@ -52,6 +53,15 @@ Every method returns a struct with the fields of the API's JSON response, so the
 | [`validate_csv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | row count and headers; fails if the key has too few credits | 0 |
 | [`process_csv(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | all four name estimates per row | 1 per row |
 | [`process_csv_text(file)`](https://www.genderrecognition.com/docs/name/csv-processing) | the same result as CSV text | 1 per row |
+
+## Account
+
+Checks your API key and returns the credits left. Uses no credits.
+
+```rust
+let account = gvr.account().await?;
+println!("{:?} credits left", account.remaining_requests);
+```
 
 ## Voice and image files
 

@@ -47,7 +47,7 @@ class MockApi:
             def do_POST(self):
                 length = int(self.headers.get("Content-Length") or 0)
                 body = self.rfile.read(length)
-                record = Recorded("POST", self.path, {k.lower(): v for k, v in self.headers.items()}, body)
+                record = Recorded(self.command, self.path, {k.lower(): v for k, v in self.headers.items()}, body)
                 api.requests.append(record)
                 reply = api.handler(record, len(api.requests)) or {}
                 if reply.get("delay"):
@@ -71,6 +71,8 @@ class MockApi:
                     self.wfile.write(payload)
                 except (BrokenPipeError, ConnectionResetError):
                     pass
+
+            do_GET = do_POST
 
             def log_message(self, format, *args):  # keep test output quiet
                 pass

@@ -91,6 +91,10 @@ module GenderRecognition
     end
   end
 
+  # `remaining_requests` is the number of credits left on the key.
+  class AccountResult < Result
+  end
+
   class GenderByNameResult < Result
     field :name
     # "Male", "Female", "Unisex" or "unknown".
