@@ -9,7 +9,7 @@ An Apps Script add-on that fills the likely gender, age, ethnicity or language f
 3. In **Project Settings**, tick **Show "appsscript.json" manifest file in editor**, then replace `appsscript.json` with [`appsscript.json`](./appsscript.json).
 4. Save, reload the sheet, and approve the permissions Google asks for.
 
-The script asks for three permissions: the current spreadsheet only, showing its menu and dialogs, and calling `api.genderrecognition.com`.
+The script asks for two permissions: the spreadsheet it is used in, and connecting to an external service. The only service it connects to is `api.genderrecognition.com`.
 
 ## Use it
 
