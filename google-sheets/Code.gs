@@ -10,6 +10,7 @@ var KEY_PAGE = 'https://www.genderrecognition.com/key';
 var KEY_PROPERTY = 'GENDERRECOGNITION_API_KEY';
 var MAX_ROWS = 1000; // one run; Apps Script stops a run after six minutes
 var BATCH = 20; // requests sent at the same time
+var MAX_RUN_MS = 300000; // stop cleanly after five minutes
 var CACHE_SECONDS = 21600; // custom function results are kept for six hours
 
 var LOOKUPS = {
@@ -161,14 +162,29 @@ function fillSelection_(kind) {
   );
   if (confirm !== ui.Button.OK) return;
 
+  var sheet = range.getSheet();
+  var missingColumns = outputColumn + 1 - sheet.getMaxColumns();
+  if (missingColumns > 0) sheet.insertColumnsAfter(sheet.getMaxColumns(), missingColumns);
   var output = [];
   for (var i = 0; i < range.getNumRows(); i++) output.push(['', '']);
   for (var s = 0; s < skipped.length; s++) output[skipped[s].row] = ['Last name needed', ''];
+  sheet.getRange(range.getRow(), outputColumn, output.length, 2).setValues(output);
+  var started = Date.now();
   var done = 0;
   var stopped = '';
   for (var start = 0; start < names.length && !stopped; start += BATCH) {
+    if (Date.now() - started > MAX_RUN_MS) {
+      stopped = 'This run took too long. Select the names that are still empty and run it again.';
+      break;
+    }
     var batch = names.slice(start, start + BATCH);
-    var responses = UrlFetchApp.fetchAll(batch.map(function (name) { return nameRequest_(kind, key, name.firstName, name.lastName); }));
+    var responses;
+    try {
+      responses = UrlFetchApp.fetchAll(batch.map(function (name) { return nameRequest_(kind, key, name.firstName, name.lastName); }));
+    } catch (error) {
+      stopped = 'The API could not be reached. Select the names that are still empty and run it again.';
+      break;
+    }
     for (var j = 0; j < responses.length; j++) {
       var parsed = parseResponse_(responses[j]);
       if (parsed.ok) {
@@ -180,8 +196,12 @@ function fillSelection_(kind) {
         output[batch[j].row] = ['Error: ' + parsed.message, ''];
       }
     }
+    // Written after each batch, so paid results are in the sheet even if a later batch fails.
+    var firstRow = batch[0].row;
+    var rows = output.slice(firstRow, batch[batch.length - 1].row + 1);
+    sheet.getRange(range.getRow() + firstRow, outputColumn, rows.length, 2).setValues(rows);
+    SpreadsheetApp.flush();
   }
-  range.getSheet().getRange(range.getRow(), outputColumn, output.length, 2).setValues(output);
   ui.alert(stopped ? 'Stopped after ' + count_(done, 'name') : 'Done', stopped || count_(done, 'name') + ' filled.' + (skipped.length ? ' ' + skipped.length + ' skipped: no last name.' : ''), ui.ButtonSet.OK);
 }
 

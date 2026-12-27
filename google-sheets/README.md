@@ -24,8 +24,8 @@ A fill uses 1 credit per name, asks before it starts, takes up to 1,000 names at
 ```
 =GENDER_BY_NAME(A2)
 =AGE_BY_NAME(A2, B2)
-=ETHNICITY_BY_NAME(A2)
-=LANGUAGE_BY_NAME(A2)
+=ETHNICITY_BY_NAME(A2, B2)
+=LANGUAGE_BY_NAME(A2, B2)
 ```
 
 Each uses 1 credit the first time a name is looked up. Results are cached for six hours, so a recalculation in that time uses no credits; after that the sheet may look the name up again. For a long list, the menu is the better choice because it writes fixed values.
